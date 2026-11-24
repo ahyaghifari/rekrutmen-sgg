@@ -224,8 +224,9 @@
                 @endif
                 <input type="file" name="{{ $inputName }}" accept="{{ $accept }}"
                   {{ $field->is_required ? 'required' : '' }} class="sr-only"
-                  onchange="document.getElementById('{{ $lblId }}').textContent = this.files[0]?.name || 'Pilih file...'" />
+                  onchange="pickFile(this, '{{ $lblId }}')" />
               </label>
+              <div id="{{ $lblId }}-err" class="mt-2 hidden text-[12.5px] font-semibold text-red-600"></div>
 
             @elseif($field->type === 'date')
               <input type="date" name="{{ $inputName }}" value="{{ $oldVal }}"
@@ -329,7 +330,28 @@
       document.body.style.overflow = '';
       setTimeout(function () { modal.style.display = 'none'; }, 180);
     }
+    // Salin file yang dipilih ke memori saat itu juga. File dari WhatsApp/Drive/"Terbaru" di HP hanya berupa rujukan sementara; kalau
+    // berubah atau kedaluwarsa sebelum form dikirim, Chrome menolak kirim (ERR_UPLOAD_FILE_CHANGED) dan halaman diganti halaman error.
+    // Dengan salinan di memori, pengiriman tidak bergantung pada file aslinya; dan kalau file memang tidak terbaca, pelamar tahu SEKARANG.
+    function pickFile(input, lblId) {
+      var label = document.getElementById(lblId), err = document.getElementById(lblId + '-err'), file = input.files[0];
+      err.classList.add('hidden');
+      label.textContent = file ? file.name : 'Pilih file...';
+      if (!file || !window.DataTransfer || !file.arrayBuffer) return;
+      input.dataset.reading = '1';
+      file.arrayBuffer().then(function (buf) {
+        var dt = new DataTransfer();
+        dt.items.add(new File([buf], file.name, { type: file.type, lastModified: file.lastModified }));
+        input.files = dt.files;
+      }).catch(function () {
+        input.value = '';
+        label.textContent = 'Pilih file...';
+        err.textContent = 'File tidak bisa dibaca (mungkin dipindah, dihapus, atau masih di penyimpanan awan). Simpan file ke penyimpanan HP/komputer, lalu pilih ulang.';
+        err.classList.remove('hidden');
+      }).finally(function () { delete input.dataset.reading; });
+    }
     function submitLamaran() {
+      if (document.querySelector('#lamaran-form input[type=file][data-reading]')) { setTimeout(submitLamaran, 200); return; } // file masih disalin
       var btn = document.getElementById('submit-lamaran-btn');
       if (btn) {
         if (btn.disabled) return; // cegah klik ganda / spam submit
@@ -337,7 +359,7 @@
         var label = document.getElementById('submit-lamaran-label');
         if (label) label.textContent = 'Mengirim...';
       }
-      clearDraft();
+      // Draf dihapus setelah lamaran berhasil terkirim (lihat layout), bukan di sini: kalau browser gagal mengirim, isian tetap ada.
       document.getElementById('lamaran-form').submit();
     }
     document.addEventListener('keydown', function(e) {
