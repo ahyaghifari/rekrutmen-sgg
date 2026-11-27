@@ -140,14 +140,33 @@ class DokterPortalController extends Controller
         $application = $this->application() ?? abort(redirect()->route('dokter.lamar'));
         $application->load('company');
 
-        return view('dokter.riwayat', ['application' => $application, 'documents' => DokterForm::documents()]);
+        return view('dokter.riwayat', ['application' => $application, 'documents' => DokterForm::documents($application->lulusKredensial())]);
+    }
+
+    // Data rekening & NPWP: hanya di tahap Pemberkasan (sesudah lulus kredensial).
+    public function simpanRekening(Request $request): RedirectResponse
+    {
+        $application = $this->application() ?? abort(404);
+        abort_unless($application->bisaIsiRekening(), 403);
+
+        $rules = [];
+        foreach (DokterForm::setelahKredensial() as $fl) {
+            if ($fl['type'] !== 'file') {
+                $rules[$fl['name']] = [$fl['req'] ? 'required' : 'nullable', 'string', 'max:255'];
+            }
+        }
+        $application->update(['data' => array_merge($application->data ?? [], $request->validate($rules))]);
+
+        return back()->with('status', 'Data rekening & pajak tersimpan.');
     }
 
     // Melengkapi / mengganti satu berkas dari halaman riwayat.
     public function uploadDokumen(Request $request, string $key): RedirectResponse
     {
         $application = $this->application() ?? abort(404);
-        abort_unless(array_key_exists($key, DokterForm::documents()), 404);
+        abort_if($application->terkunci(), 403);
+        $documents = DokterForm::documents($application->lulusKredensial()); // berkas rekening/NPWP ditolak sebelum lulus kredensial
+        abort_unless(array_key_exists($key, $documents), 404);
 
         $request->validate(['berkas' => ['required', ...self::FILE]]);
 
@@ -158,7 +177,7 @@ class DokterPortalController extends Controller
         $files[$key] = $this->storeFile($request->file('berkas'), "doctor-applications/{$application->id}");
         $application->update(['files' => $files]);
 
-        return back()->with('status', DokterForm::documents()[$key].' berhasil diunggah.');
+        return back()->with('status', $documents[$key].' berhasil diunggah.');
     }
 
     public function berkas(string $key)

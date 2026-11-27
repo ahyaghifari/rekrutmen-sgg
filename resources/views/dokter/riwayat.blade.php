@@ -58,13 +58,41 @@
       </dl>
     </section>
 
+    {{-- Rekening & pajak: diminta di tahap Pemberkasan (sesudah lulus kredensial); sesudah selesai hanya bisa dilihat. --}}
+    @if ($application->lulusKredensial())
+      <section class="rounded-2xl bg-white border border-teal-100 p-8">
+        <h2 class="m-0 mb-1 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-wallet mr-2" aria-hidden="true"></i>Rekening &amp; Pajak</h2>
+        <p class="mt-0 mb-5 text-sm text-slate-500">{{ $application->bisaIsiRekening()
+          ? 'Anda sudah lulus kredensial. Lengkapi data rekening di bawah, lalu unggah scan NPWP dan halaman depan buku rekening pada Kelengkapan Berkas.'
+          : 'Lamaran sudah selesai, data tidak bisa diubah.' }}</p>
+        <form method="POST" action="{{ route('dokter.rekening') }}" class="m-0">
+          @csrf
+          <fieldset class="m-0 p-0 border-0 grid gap-5 sm:grid-cols-2" @disabled(! $application->bisaIsiRekening())>
+          @foreach (\App\Support\DokterForm::setelahKredensial() as $fl)
+            @continue($fl['type'] === 'file')
+            <div>
+              <label for="{{ $fl['name'] }}" class="block text-sm font-semibold text-slate-700 mb-2">{{ $fl['label'] }} @if ($fl['req'])<span class="text-red-500">*</span>@endif</label>
+              <input id="{{ $fl['name'] }}" type="text" name="{{ $fl['name'] }}" value="{{ old($fl['name'], $data[$fl['name']] ?? '') }}" maxlength="255" @required($fl['req'])
+                class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:border-teal-600 focus:ring-teal-600">
+            </div>
+          @endforeach
+          @if ($application->bisaIsiRekening())
+            <div class="sm:col-span-2"><button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold">Simpan</button></div>
+          @endif
+          </fieldset>
+        </form>
+      </section>
+    @elseif (! $application->terkunci())
+      <p class="m-0 rounded-xl border border-teal-100 bg-white p-4 text-sm text-slate-500">Data rekening dan NPWP diisi setelah Anda dinyatakan lulus kredensial.</p>
+    @endif
+
     {{-- Berkas --}}
     <section class="rounded-2xl bg-white border border-teal-100 p-8">
       <div class="flex items-baseline justify-between gap-3 mb-1">
         <h2 class="m-0 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-folder-open mr-2" aria-hidden="true"></i>Kelengkapan Berkas</h2>
         <span class="text-sm font-semibold text-slate-500">{{ $done }} dari {{ count($documents) }} terkumpul</span>
       </div>
-      <p class="mt-0 mb-5 text-sm text-slate-500">Unggah berkas yang belum lengkap. PDF, JPG, atau PNG, maksimal 5 MB per berkas.</p>
+      <p class="mt-0 mb-5 text-sm text-slate-500">{{ $application->terkunci() ? 'Lamaran sudah ditutup, berkas tidak bisa diubah.' : 'Unggah berkas yang belum lengkap. PDF, JPG, atau PNG, maksimal 5 MB per berkas.' }}</p>
       <ul class="m-0 p-0 list-none divide-y divide-slate-100">
         @foreach ($documents as $key => $label)
           @php $has = isset($files[$key]); @endphp
@@ -80,11 +108,13 @@
                 @endif
               </div>
             </div>
-            <form method="POST" action="{{ route('dokter.dokumen', $key) }}" enctype="multipart/form-data" class="m-0 flex items-center gap-2" x-data="{ f: false }">
-              @csrf
-              <input type="file" name="berkas" accept=".pdf,.jpg,.jpeg,.png" required @change="f = $event.target.files.length > 0" class="{{ $in }} max-w-[260px]">
-              <button type="submit" x-show="f" x-cloak class="px-4 py-2.5 rounded-lg border-2 border-teal-600 text-teal-700 text-sm font-bold hover:bg-teal-50">{{ $has ? 'Ganti' : 'Unggah' }}</button>
-            </form>
+            @unless ($application->terkunci())
+              <form method="POST" action="{{ route('dokter.dokumen', $key) }}" enctype="multipart/form-data" class="m-0 flex items-center gap-2" x-data="{ f: false }">
+                @csrf
+                <input type="file" name="berkas" accept=".pdf,.jpg,.jpeg,.png" required @change="f = $event.target.files.length > 0" class="{{ $in }} max-w-[260px]">
+                <button type="submit" x-show="f" x-cloak class="px-4 py-2.5 rounded-lg border-2 border-teal-600 text-teal-700 text-sm font-bold hover:bg-teal-50">{{ $has ? 'Ganti' : 'Unggah' }}</button>
+              </form>
+            @endunless
           </li>
         @endforeach
       </ul>

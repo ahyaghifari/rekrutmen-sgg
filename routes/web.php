@@ -27,7 +27,8 @@ Route::middleware(['auth', 'verified'])->prefix('dokter')->group(function () {
     Route::post('/lamar', [\App\Http\Controllers\DokterPortalController::class, 'store'])->middleware('throttle:5,1')->name('dokter.kirim');
     Route::get('/riwayat', [\App\Http\Controllers\DokterPortalController::class, 'riwayat'])->name('dokter.riwayat');
     Route::post('/riwayat/dokumen/{key}', [\App\Http\Controllers\DokterPortalController::class, 'uploadDokumen'])->middleware('throttle:20,1')->name('dokter.dokumen');
-    Route::get('/riwayat/berkas/{key}', [\App\Http\Controllers\DokterPortalController::class, 'berkas'])->name('dokter.berkas');
+    Route::post('/riwayat/rekening', [\App\Http\Controllers\DokterPortalController::class, 'simpanRekening'])->middleware('throttle:20,1')->name('dokter.rekening');
+    Route::get('/riwayat/berkas/{key}',[\App\Http\Controllers\DokterPortalController::class, 'berkas'])->name('dokter.berkas');
 });
 
 // Data wilayah publik, dipakai form portal dokter (belum login) dan dashboard.

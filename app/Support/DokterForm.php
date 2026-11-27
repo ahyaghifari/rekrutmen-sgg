@@ -48,18 +48,28 @@ class DokterForm
             ['STR-KT (Kewenangan Tambahan, opsional)', 'fa-award', [
                 $f('strkt_nomor', 'Nomor STR-KT', 'text', false), $f('strkt_berlaku', 'Berlaku sampai', 'date', false), $f('strkt_file', 'Scan STR-KT', 'file', false),
             ]],
-            ['Rekening & Pajak', 'fa-wallet', [
-                $f('npwp', 'NPWP', 'text', false), $f('nama_bank', 'Nama bank'), $f('nomor_rekening', 'Nomor rekening'), $f('atas_nama', 'Atas nama'),
-            ]],
             ['Kontak', 'fa-phone-volume', [
                 $f('no_hp', 'No. HP / WhatsApp', 'tel'), $f('email', 'Email', 'email'),
             ]],
             ['Dokumen', 'fa-folder-open', [
-                $f('d_cv', 'CV', 'file'), $f('d_ktp', 'KTP', 'file'), $f('d_npwp', 'NPWP', 'file', false),
+                $f('d_cv', 'CV', 'file'), $f('d_ktp', 'KTP', 'file'),
                 $f('d_ijazah_dokter', 'Ijazah dokter', 'file'), $f('d_ijazah_spesialis', 'Ijazah spesialis', 'file', false), $f('d_ijazah_subspesialis', 'Ijazah subspesialis', 'file', false),
                 $f('d_transkrip', 'Transkrip', 'file', false), $f('d_kompetensi', 'Sertifikat kompetensi', 'file', false),
-                $f('d_rekening', 'Buku rekening', 'file', false),
             ]],
+        ];
+    }
+
+    /**
+     * Rekening & pajak: TIDAK diminta saat melamar. Diisi dari halaman riwayat setelah dokter dinyatakan lulus kredensial
+     * (DoctorApplication::lulusKredensial). Nama field sama dengan yang dibaca HRIS.
+     */
+    public static function setelahKredensial(): array
+    {
+        $f = [self::class, 'f'];
+
+        return [
+            $f('npwp', 'NPWP', 'text', false), $f('nama_bank', 'Nama bank'), $f('nomor_rekening', 'Nomor rekening'), $f('atas_nama', 'Atas nama'),
+            $f('d_npwp', 'Scan NPWP', 'file', false), $f('d_rekening', 'Halaman depan buku rekening', 'file', false),
         ];
     }
 
@@ -88,11 +98,18 @@ class DokterForm
         return $req;
     }
 
-    /** Semua berkas yang bisa dikumpulkan: [key => label]. pas_foto wajib saat kirim, sisanya opsional. */
-    public static function documents(): array
+    /**
+     * Semua berkas yang bisa dikumpulkan: [key => label]. pas_foto wajib saat kirim, sisanya opsional.
+     * $lulusKredensial = true menambahkan berkas rekening & pajak.
+     */
+    public static function documents(bool $lulusKredensial = false): array
     {
         $docs = ['pas_foto' => 'Pas foto'];
-        foreach (self::sections() as [, , $fields]) {
+        $groups = array_column(self::sections(), 2);
+        if ($lulusKredensial) {
+            $groups[] = self::setelahKredensial();
+        }
+        foreach ($groups as $fields) {
             foreach ($fields as $fl) {
                 if ($fl['type'] === 'file') {
                     $docs[$fl['name']] = $fl['label'];

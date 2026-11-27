@@ -11,7 +11,7 @@ class DoctorApplication extends Model
 
     protected $casts = ['data' => 'array', 'files' => 'array'];
 
-    public const STATUS = ['baru' => 'Lamaran diterima'];
+    public const STATUS = ['baru' => 'Lamaran diterima', 'ditolak' => 'Tidak Dilanjutkan'];
 
     public function user(): BelongsTo
     {
@@ -26,5 +26,26 @@ class DoctorApplication extends Model
     public function statusLabel(): string
     {
         return self::STATUS[$this->status] ?? ucfirst($this->status);
+    }
+
+    /** Sudah lulus kredensial (status diubah HRIS): rekening & NPWP mulai ditampilkan. */
+    public function lulusKredensial(): bool
+    {
+        return in_array($this->status, ['pemberkasan', 'selesai'], true);
+    }
+
+    /** Rekening & NPWP hanya bisa diisi selama Pemberkasan; HRIS menyalin berkas saat lamaran diselesaikan. */
+    public function bisaIsiRekening(): bool
+    {
+        return $this->status === 'pemberkasan';
+    }
+
+    /**
+     * Lamaran sudah ditutup (selesai atau tidak dilanjutkan): tidak ada yang bisa diubah. Pada yang selesai, berkas
+     * sudah disalin ke data dokter sehingga unggahan baru tidak akan ikut.
+     */
+    public function terkunci(): bool
+    {
+        return in_array($this->status, ['selesai', 'ditolak'], true);
     }
 }

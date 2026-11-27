@@ -26,8 +26,8 @@
     @guest
       <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div class="text-sm font-bold text-amber-900">Masuk dulu untuk mengirim lamaran</div>
-          <div class="text-sm text-amber-800/90">Anda dapat melihat dan mempersiapkan data di bawah. Untuk mengirim, masuk atau daftar akun dokter terlebih dahulu.</div>
+          <div class="text-sm font-bold text-amber-900">Masuk untuk mengajukan lamaran</div>
+          <div class="text-sm text-amber-800/90">Formulir di bawah hanya bisa dilihat. Untuk mengisi dan mengirim, masuk atau daftar akun dokter terlebih dahulu.</div>
         </div>
         <div class="flex gap-3">
           <a href="{{ route('dokter.masuk') }}" class="px-5 py-2.5 rounded-xl border-2 border-amber-600 text-amber-800 text-sm font-bold no-underline hover:bg-white">Masuk</a>
@@ -51,6 +51,8 @@
           <button type="button" @click="jenis='spesialis'" :class="jenis==='spesialis' ? 'bg-teal-600 text-white' : 'text-teal-800'" class="px-4 py-2 rounded-lg text-sm font-bold">Dokter Spesialis</button>
         </div>
         <input type="hidden" name="jenis" :value="jenis">
+        {{-- Tamu: formulir hanya bisa dilihat; fieldset disabled mematikan semua isian di dalamnya (tab jenis tetap bisa dipilih). --}}
+        <fieldset class="m-0 min-w-0 border-0 p-0 disabled:pointer-events-none disabled:opacity-60" @disabled(auth()->guest())>
         <div x-show="jenis==='umum'">
           <label class="{{ $lb }}">Rumah sakit yang membuka penerimaan <span class="text-red-500">*</span></label>
           <x-dokter.hospital-picker :hospitals="$umumOpen" when="jenis==='umum'" />
@@ -66,8 +68,10 @@
             <input type="text" name="unit_minat" class="{{ $in }}" :disabled="jenis!=='spesialis'">
           </div>
         </div>
+        </fieldset>
       </section>
 
+      <fieldset class="m-0 min-w-0 space-y-8 border-0 p-0 disabled:pointer-events-none disabled:opacity-60" @disabled(auth()->guest())>
       @foreach ($sections as [$title, $icon, $fields])
         <section class="rounded-2xl bg-white border border-teal-100 p-8">
           <h2 class="m-0 mb-6 text-lg font-extrabold text-teal-800"><i class="fa-solid {{ $icon }} mr-2" aria-hidden="true"></i>{{ $title }}</h2>
@@ -83,6 +87,7 @@
                   <textarea name="{{ $fl['name'] }}" rows="2" class="{{ $in }}" @required($fl['req'])></textarea>
                 @elseif ($fl['type'] === 'file')
                   <input type="file" name="{{ $fl['name'] }}" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-4 file:py-3 file:text-white file:font-semibold" @required($fl['req'])>
+                  <p class="mt-2 mb-0 text-xs text-slate-500">Format: PDF, JPG, JPEG, PNG &middot; Maks. 5 MB</p>
                 @else
                   <input type="{{ $fl['type'] }}" name="{{ $fl['name'] }}" value="{{ $pre[$fl['name']] ?? '' }}" class="{{ $in }}" @required($fl['req']) @if($fl['extra'] === 'spesialis') :disabled="jenis!=='spesialis'" @endif>
                 @endif
@@ -94,6 +99,7 @@
             <div class="mt-7">
               <label class="{{ $lb }}">Pas foto <span class="text-red-500">*</span></label>
               <input type="file" name="pas_foto" accept=".jpg,.jpeg,.png" required class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-4 file:py-3 file:text-white file:font-semibold">
+              <p class="mt-2 mb-0 text-xs text-slate-500">Format: JPG, JPEG, PNG &middot; Maks. 2 MB</p>
             </div>
           @endif
         </section>
@@ -114,14 +120,16 @@
                 <div>
                   <label class="{{ $lb }}">Berkas pendukung</label>
                   <input type="file" :name="'{{ $key }}['+idx+'][berkas]'" accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-4 file:py-3 file:text-white file:font-semibold">
+                  <p class="mt-2 mb-0 text-xs text-slate-500">Format: PDF, JPG, JPEG, PNG &middot; Maks. 5 MB</p>
                 </div>
               </div>
               <button type="button" x-show="rows.length > 1" @click="rows.splice(idx,1)" class="mt-3 text-xs font-semibold text-red-600">Hapus baris</button>
             </div>
           </template>
-          <button type="button" @click="rows.push(Date.now())" class="text-sm font-bold text-teal-700"><i class="fa-solid fa-plus text-xs" aria-hidden="true"></i> Tambah</button>
+          <button type="button" @click="rows.push(Date.now())" class="w-full py-3 rounded-xl border-2 border-dashed border-teal-700 bg-teal-50 hover:bg-teal-100 text-sm font-bold text-teal-700 transition-colors"><i class="fa-solid fa-plus text-xs" aria-hidden="true"></i> Tambah</button>
         </section>
       @endforeach
+      </fieldset>
 
       @auth
       <section class="rounded-2xl bg-white border border-teal-100 p-8">
