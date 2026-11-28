@@ -68,7 +68,7 @@ class DokterForm
         $f = [self::class, 'f'];
 
         return [
-            $f('npwp', 'NPWP', 'text', false), $f('nama_bank', 'Nama bank'), $f('nomor_rekening', 'Nomor rekening'), $f('atas_nama', 'Atas nama'),
+            $f('npwp', 'Nomor NPWP', 'text', false), $f('nama_bank', 'Nama bank'), $f('nomor_rekening', 'Nomor rekening'), $f('atas_nama', 'Atas nama'),
             $f('d_npwp', 'Scan NPWP', 'file', false), $f('d_rekening', 'Halaman depan buku rekening', 'file', false),
         ];
     }

@@ -140,7 +140,8 @@ class DokterPortalController extends Controller
         $application = $this->application() ?? abort(redirect()->route('dokter.lamar'));
         $application->load('company');
 
-        return view('dokter.riwayat', ['application' => $application, 'documents' => DokterForm::documents($application->lulusKredensial())]);
+        // Kelengkapan Berkas hanya berkas lamaran; NPWP & buku rekening tampil di bagian Pemberkasan.
+        return view('dokter.riwayat', ['application' => $application, 'documents' => DokterForm::documents()]);
     }
 
     // Data rekening & NPWP: hanya di tahap Pemberkasan (sesudah lulus kredensial).
@@ -168,7 +169,8 @@ class DokterPortalController extends Controller
         $documents = DokterForm::documents($application->lulusKredensial()); // berkas rekening/NPWP ditolak sebelum lulus kredensial
         abort_unless(array_key_exists($key, $documents), 404);
 
-        $request->validate(['berkas' => ['required', ...self::FILE]]);
+        // Pas foto mengikuti aturan saat melamar (gambar, maks. 2 MB); berkas lain boleh PDF.
+        $request->validate(['berkas' => ['required', ...($key === 'pas_foto' ? ['image', 'mimes:jpg,jpeg,png', 'max:2048'] : self::FILE)]]);
 
         $files = $application->files ?? [];
         if (isset($files[$key])) {
