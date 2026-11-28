@@ -12,9 +12,9 @@ class McuInvitee extends Model
 {
     use HasUlids, NotifiesRescheduleDecision;
 
-    protected $fillable = ['mcu_schedule_id', 'job_application_id', 'status_mcu', 'catatan_mcu', 'response', 'response_reason', 'proposed_date', 'proposed_time', 'responded_at', 'reschedule_status', 'reschedule_decided_by', 'reschedule_decided_at', 'reschedule_note'];
+    protected $fillable = ['mcu_schedule_id', 'job_application_id', 'status_mcu', 'catatan_mcu', 'file_path', 'keputusan_dokter', 'catatan_dokter', 'dokter_user_id', 'dokter_at', 'decided_by', 'decided_at', 'response', 'response_reason', 'proposed_date', 'proposed_time', 'responded_at', 'reschedule_status', 'reschedule_decided_by', 'reschedule_decided_at', 'reschedule_note'];
 
-    protected $casts = ['proposed_date' => 'date', 'responded_at' => 'datetime', 'reschedule_decided_at' => 'datetime'];
+    protected $casts = ['proposed_date' => 'date', 'responded_at' => 'datetime', 'reschedule_decided_at' => 'datetime', 'dokter_at' => 'datetime', 'decided_at' => 'datetime'];
 
     public function jobApplication(): BelongsTo
     {

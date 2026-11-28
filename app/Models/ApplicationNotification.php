@@ -133,6 +133,12 @@ class ApplicationNotification extends Model
             ? $replace($template->body)
             : static::defaultBody($event, $applicantName, $jobTitle, $extra);
 
+        // Undangan onboarding: catatan dari recruiter (pakaian, kepada siapa bertemu, dll.) ditaruh DI BAWAH pesan,
+        // baik pesan bawaan maupun template perusahaan.
+        if ($event === CompanyMessageTemplate::EVENT_ONBOARDING_INVITE && filled($extra['onboarding_notes'] ?? null)) {
+            $body .= "\n\nCatatan:\n" . trim($extra['onboarding_notes']);
+        }
+
         return static::create([
             'job_application_id' => $app->id,
             'event'              => $event,

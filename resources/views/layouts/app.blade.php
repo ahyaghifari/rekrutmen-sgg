@@ -198,5 +198,10 @@
 
 </div>
 
+@if(session('lamaran_sent'))
+{{-- Lamaran sudah terkirim: baru sekarang draf isian di browser (form lamaran) dihapus. --}}
+<script>try { localStorage.removeItem('lamaran-draft-' + @json(session('lamaran_sent'))); } catch (e) {}</script>
+@endif
+
 </body>
 </html>

@@ -136,7 +136,8 @@ class JobApplicationController extends Controller
         }
 
         return redirect()->route('dashboard')
-            ->with('success', 'Lamaran berhasil dikirim! Tim HR kami akan meninjau berkas Anda.');
+            ->with('success', 'Lamaran berhasil dikirim! Tim HR kami akan meninjau berkas Anda.')
+            ->with('lamaran_sent', $jobOpening->id); // layout menghapus draf isian di browser untuk lowongan ini
     }
 
     /**

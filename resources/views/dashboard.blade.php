@@ -284,6 +284,10 @@ $pastApps  = $applications->filter(fn($a) => in_array($a->status, ['passed','rej
         <strong>Jadwal Onboarding:</strong>
         {{ $activeApp->onboarding_date->translatedFormat('l, j F Y') }}
         @if($activeApp->onboarding_time) &middot; {{ substr($activeApp->onboarding_time, 0, 5) }} WITA @endif
+        {{-- Catatan dari recruiter (pakaian, kepada siapa bertemu, dll.) --}}
+        @if(filled($activeApp->onboarding_notes))
+          <div class="mt-1.5 whitespace-pre-line"><strong>Catatan:</strong> {{ $activeApp->onboarding_notes }}</div>
+        @endif
       </div>
     </div>
     @endif

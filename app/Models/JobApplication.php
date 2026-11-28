@@ -37,6 +37,7 @@ class JobApplication extends Model
         'offering_signed_revision_reason',
         'onboarding_date',
         'onboarding_time',
+        'onboarding_notes',
         'offering_full_name',
         'offering_birth_place',
         'offering_birth_date',
