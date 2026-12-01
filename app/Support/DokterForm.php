@@ -38,7 +38,8 @@ class DokterForm
             ]],
             ['Profesi & Spesialisasi', 'fa-user-doctor', [
                 $s('jenis_dokter', 'Jenis dokter', ['Spesialis', 'Subspesialis'], true, 'spesialis'),
-                $f('spesialisasi', 'Spesialisasi utama', 'text', true, 'spesialis'), $f('subspesialisasi', 'Subspesialisasi', 'text', false, 'spesialis'),
+                // Spesialisasi utama dipilih di bawah tab Dokter Spesialis (disimpan sebagai specialty_id + spesialisasi).
+                $f('subspesialisasi', 'Subspesialisasi', 'text', false, 'spesialis'),
                 $s('status_kepegawaian', 'Status kepegawaian yang diminati', ['Tetap', 'Kontrak', 'Mitra (visiting)']),
             ]],
             ['STR (Surat Tanda Registrasi)', 'fa-certificate', [

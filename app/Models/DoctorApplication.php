@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,25 @@ class DoctorApplication extends Model
 
     public const STATUS = ['baru' => 'Lamaran diterima', 'ditolak' => 'Tidak Dilanjutkan'];
 
+    /** Status yang menutup lamaran; selain ini dianggap masih berjalan. */
+    public const TUTUP = ['selesai', 'ditolak'];
+
+    /** Lamaran yang masih berjalan: satu akun hanya boleh punya satu (di rumah sakit mana pun). */
+    public function scopeBerjalan(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', self::TUTUP);
+    }
+
+    /**
+     * Lamaran milik akun: yang diminta lewat `?lamaran=id`, tanpa itu yang terbaru. ID milik orang lain = 404.
+     */
+    public static function milik(int $userId, mixed $id = null): ?self
+    {
+        $query = self::where('user_id', $userId)->latest('id');
+
+        return filled($id) ? $query->whereKey((int) $id)->firstOrFail() : $query->first();
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -22,6 +42,13 @@ class DoctorApplication extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    /** RKK versi yang berlaku; null bila belum diterbitkan rumah sakit. */
+    public function rkkAktif(): ?DoctorApplicationRkk
+    {
+        return DoctorApplicationRkk::where('doctor_application_id', $this->id)->where('status', '!=', 'diganti')
+            ->orderByDesc('versi')->first();
     }
 
     public function statusLabel(): string
@@ -47,6 +74,6 @@ class DoctorApplication extends Model
      */
     public function terkunci(): bool
     {
-        return in_array($this->status, ['selesai', 'ditolak'], true);
+        return in_array($this->status, self::TUTUP, true);
     }
 }

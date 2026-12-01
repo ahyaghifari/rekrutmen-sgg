@@ -51,6 +51,8 @@ class DokterRekeningTest extends TestCase
             $t->timestamp('selesai_at')->nullable();
             $t->timestamps();
         });
+        // Riwayat lamaran membaca tabel RKK.
+        (require database_path('migrations/2026_11_30_100000_create_doctor_application_rkk_tables.php'))->up();
     }
 
     public function test_rekening_dan_npwp_baru_bisa_diisi_setelah_lulus_kredensial(): void

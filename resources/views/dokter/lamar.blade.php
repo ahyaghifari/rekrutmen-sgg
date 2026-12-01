@@ -63,9 +63,17 @@
             <label class="{{ $lb }}">Rumah sakit tujuan <span class="text-red-500">*</span></label>
             <x-dokter.hospital-picker :hospitals="$hospitals" when="jenis==='spesialis'" />
           </div>
-          <div class="md:max-w-[50%]">
-            <label class="{{ $lb }}">Poli / unit yang diminati</label>
-            <input type="text" name="unit_minat" class="{{ $in }}" :disabled="jenis!=='spesialis'">
+          {{-- Spesialisasi dari master HRIS; yang tidak ada di daftar lewat "Lainnya" lalu diketik (tidak dicegah).
+               Bila daftar tidak terbaca, langsung ke isian ketik. --}}
+          <div class="md:max-w-[50%]" x-data="{ pilihan: '{{ old('specialty_id', $daftarSpesialis->isEmpty() ? 'lainnya' : '') }}' }">
+            <label for="specialty_id" class="{{ $lb }}">Spesialisasi <span class="text-red-500">*</span></label>
+            <select id="specialty_id" name="specialty_id" x-model="pilihan" class="{{ $in }}" required :disabled="jenis!=='spesialis'">
+              <option value="">— Pilih —</option>
+              @foreach ($daftarSpesialis as $id => $nama)<option value="{{ $id }}" @selected(old('specialty_id') == $id)>{{ $nama }}</option>@endforeach
+              <option value="lainnya" @selected(old('specialty_id', $daftarSpesialis->isEmpty() ? 'lainnya' : '') === 'lainnya')>Lainnya (tidak ada di daftar)</option>
+            </select>
+            <input type="text" name="spesialisasi_lain" value="{{ old('spesialisasi_lain') }}" maxlength="150" aria-label="Spesialisasi lainnya" placeholder="Ketik spesialisasi Anda"
+              class="{{ $in }} mt-3" x-show="pilihan==='lainnya'" x-cloak :required="jenis==='spesialis' && pilihan==='lainnya'" :disabled="jenis!=='spesialis' || pilihan!=='lainnya'">
           </div>
         </div>
         </fieldset>

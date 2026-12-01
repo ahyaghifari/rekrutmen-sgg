@@ -60,14 +60,16 @@
       <a href="{{ route('dokter.riwayat') }}" class="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white border border-teal-300 p-6 no-underline hover:shadow-lg transition">
         <div>
           <div class="text-sm font-bold text-teal-800">Anda sudah mengirim lamaran</div>
-          <div class="text-sm text-slate-500">Lihat riwayat dan lengkapi berkas yang belum terkumpul.</div>
+          <div class="text-sm text-slate-500">{{ in_array($application->status, \App\Models\DoctorApplication::TUTUP, true)
+              ? 'Lamaran terakhir sudah ditutup. Anda bisa melamar lagi.'
+              : 'Lihat riwayat dan lengkapi berkas yang belum terkumpul. Lamaran baru bisa dikirim setelah lamaran ini ditutup.' }}</div>
         </div>
         <span class="text-sm font-bold text-teal-700">Lihat riwayat <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></span>
       </a>
     @endif
 
     {{-- Dua jalur --}}
-    <section class="mt-10 grid gap-5 md:grid-cols-2 {{ $application ? 'opacity-60 pointer-events-none' : '' }}" aria-label="Jalur lamaran dokter">
+    <section class="mt-10 grid gap-5 md:grid-cols-2" aria-label="Jalur lamaran dokter">
       <a href="{{ route('dokter.lamar', ['jenis' => 'umum']) }}"
          class="group block rounded-2xl bg-white border border-teal-100 p-7 no-underline hover:border-teal-400 hover:shadow-lg transition">
         <div class="w-12 h-12 rounded-xl bg-teal-600 text-white grid place-items-center text-xl mb-4"><i class="fa-solid fa-briefcase-medical" aria-hidden="true"></i></div>

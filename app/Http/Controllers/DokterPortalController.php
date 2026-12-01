@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\DoctorApplication;
+use App\Models\User;
 use App\Support\DokterForm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class DokterPortalController extends Controller
 {
@@ -29,11 +33,14 @@ class DokterPortalController extends Controller
         ]);
     }
 
-    // Satu akun satu lamaran: kalau sudah ada, form diganti halaman riwayat.
+    /** Pesan saat akun masih punya lamaran berjalan. */
+    private const MASIH_BERJALAN = 'Anda masih punya lamaran yang sedang berjalan. Lamaran baru bisa dikirim setelah lamaran itu ditutup.';
+
+    // Akun boleh melamar berkali-kali, tetapi hanya satu lamaran berjalan di seluruh rumah sakit.
     public function lamar(Request $request)
     {
-        if ($this->application()) {
-            return redirect()->route('dokter.riwayat');
+        if (auth()->check() && DoctorApplication::berjalan()->where('user_id', auth()->id())->exists()) {
+            return redirect()->route('dokter.riwayat')->with('status', self::MASIH_BERJALAN);
         }
 
         $hospitals = $this->hospitals();
@@ -42,24 +49,38 @@ class DokterPortalController extends Controller
             'jenis'     => $request->query('jenis') === 'spesialis' ? 'spesialis' : 'umum',
             'umumOpen'  => $hospitals->where('dokter_umum_open', true)->values(),
             'hospitals' => $hospitals,
+            'daftarSpesialis' => $this->daftarSpesialis(),
         ]);
+    }
+
+    /**
+     * Pilihan spesialisasi [id => nama] dari master HRIS (DB doctor, hanya baca). Kosong bila DB itu tidak terbaca,
+     * sehingga formulir tetap jalan dengan isian ketik.
+     */
+    private function daftarSpesialis(): Collection
+    {
+        return rescue(
+            fn () => DB::connection('doctor')->table('specialties')->where('status', 'aktif')->orderBy('nama')->pluck('nama', 'id'),
+            collect(),
+        );
     }
 
     public function store(Request $request): RedirectResponse
     {
-        if ($this->application()) {
-            return redirect()->route('dokter.riwayat');
-        }
-
-        $jenis    = $request->input('jenis') === 'spesialis' ? 'spesialis' : 'umum';
+        $jenis   = $request->input('jenis') === 'spesialis' ? 'spesialis' : 'umum';
         $spes     = $jenis === 'spesialis';
         $hospital = $this->hospitals()->when(! $spes, fn ($c) => $c->where('dokter_umum_open', true))->pluck('id');
 
         $rules = [
             'company_id' => ['required', Rule::in($hospital)],
-            'unit_minat' => ['nullable', 'string', 'max:255'],
             'pas_foto'   => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
+        // Spesialisasi: ID dari daftar, atau "lainnya" lalu diketik.
+        $daftar = $spes ? $this->daftarSpesialis() : collect();
+        if ($spes) {
+            $rules['specialty_id']      = ['required', Rule::in([...$daftar->keys(), 'lainnya'])];
+            $rules['spesialisasi_lain'] = ['required_if:specialty_id,lainnya', 'nullable', 'string', 'max:150'];
+        }
         $scalar = [];
         foreach (DokterForm::sections() as [, , $fields]) {
             foreach ($fields as $fl) {
@@ -97,15 +118,24 @@ class DokterPortalController extends Controller
             $rules["$key.*.berkas"] = ['nullable', ...self::FILE];
         }
 
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, attributes: ['specialty_id' => 'spesialisasi', 'spesialisasi_lain' => 'spesialisasi']);
 
-        $app = DoctorApplication::create([
-            'user_id'    => $request->user()->id,
-            'jenis'      => $jenis,
-            'company_id' => $data['company_id'],
-            'unit_minat' => $data['unit_minat'] ?? null,
-            'data'       => [],
-        ]);
+        // Baris akun dikunci supaya dua kiriman bersamaan tidak membuat dua lamaran berjalan.
+        $app = DB::transaction(function () use ($request, $jenis, $data) {
+            User::whereKey($request->user()->id)->lockForUpdate()->first();
+
+            if (DoctorApplication::berjalan()->where('user_id', $request->user()->id)->exists()) {
+                throw ValidationException::withMessages(['company_id' => self::MASIH_BERJALAN])
+                    ->redirectTo(route('dokter.riwayat'));
+            }
+
+            return DoctorApplication::create([
+                'user_id'    => $request->user()->id,
+                'jenis'      => $jenis,
+                'company_id' => $data['company_id'],
+                'data'       => [],
+            ]);
+        });
 
         $dir   = "doctor-applications/{$app->id}";
         $files = [];
@@ -116,6 +146,12 @@ class DokterPortalController extends Controller
         }
 
         $payload = collect($data)->only([...$scalar, 'dokter_province', 'dokter_city'])->all();
+        if ($spes) {
+            // Nama selalu disimpan (dipakai surat & tampilan); ID hanya bila dipilih dari daftar.
+            $id = $data['specialty_id'] === 'lainnya' ? null : (int) $data['specialty_id'];
+            $payload['specialty_id'] = $id;
+            $payload['spesialisasi'] = $id ? $daftar[$id] : trim($data['spesialisasi_lain']);
+        }
         foreach (DokterForm::repeaters() as [$key]) {
             foreach ($data[$key] ?? [] as $i => $row) {
                 $berkas = $request->file("$key.$i.berkas");
@@ -132,7 +168,7 @@ class DokterPortalController extends Controller
 
         $app->update(['data' => $payload, 'files' => $files]);
 
-        return redirect()->route('dokter.riwayat')->with('status', 'Lamaran berhasil dikirim.');
+        return redirect()->route('dokter.riwayat', ['lamaran' => $app->id])->with('status', 'Lamaran berhasil dikirim.');
     }
 
     public function riwayat()
@@ -141,7 +177,11 @@ class DokterPortalController extends Controller
         $application->load('company');
 
         // Kelengkapan Berkas hanya berkas lamaran; NPWP & buku rekening tampil di bagian Pemberkasan.
-        return view('dokter.riwayat', ['application' => $application, 'documents' => DokterForm::documents()]);
+        return view('dokter.riwayat', [
+            'application' => $application,
+            'semua'       => DoctorApplication::with('company')->where('user_id', auth()->id())->latest('id')->get(),
+            'documents'   => DokterForm::documents(),
+        ]);
     }
 
     // Data rekening & NPWP: hanya di tahap Pemberkasan (sesudah lulus kredensial).
@@ -202,7 +242,8 @@ class DokterPortalController extends Controller
 
     private function application(): ?DoctorApplication
     {
-        return auth()->check() ? DoctorApplication::where('user_id', auth()->id())->first() : null;
+        // Semua aksi di riwayat membawa ?lamaran=id supaya mengenai lamaran yang sedang dibuka.
+        return auth()->check() ? DoctorApplication::milik(auth()->id(), request()->query('lamaran')) : null;
     }
 
     private function hospitals()

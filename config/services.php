@@ -37,6 +37,8 @@ return [
 
     'hris' => [
         'api_token' => env('REKRUTMEN_API_TOKEN'),
+        // Alamat HRIS: halaman verifikasi dan gambar QR tanda tangan RKK dokter.
+        'url' => rtrim((string) env('HRIS_URL', ''), '/'),
     ],
 
 ];

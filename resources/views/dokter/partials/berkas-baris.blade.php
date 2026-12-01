@@ -11,14 +11,14 @@
     <div>
       <div class="text-sm font-semibold text-slate-800">{{ $label }} @if ($wajib)<span class="text-red-500">*</span>@endif</div>
       @if ($berkas)
-        <a href="{{ route('dokter.berkas', $key) }}" class="text-[12.5px] font-semibold text-teal-700 hover:underline">{{ $berkas['name'] }}</a>
+        <a href="{{ route('dokter.berkas', [$key, 'lamaran' => $application->id]) }}"class="text-[12.5px] font-semibold text-teal-700 hover:underline">{{ $berkas['name'] }}</a>
       @else
         <div class="text-[12.5px] text-slate-400">Belum diunggah</div>
       @endif
     </div>
   </div>
   @unless ($application->terkunci())
-    <form method="POST" action="{{ route('dokter.dokumen', $key) }}" enctype="multipart/form-data" class="m-0" x-data="{ f: false }">
+    <form method="POST" action="{{ route('dokter.dokumen', [$key, 'lamaran' => $application->id]) }}" enctype="multipart/form-data" class="m-0" x-data="{ f: false }">
       @csrf
       <div class="flex items-center gap-2">
         <input type="file" name="berkas" aria-label="{{ $label }}" accept="{{ $foto ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png' }}" required @change="f = $event.target.files.length > 0"

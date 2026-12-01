@@ -20,7 +20,30 @@
   </header>
 
   <main class="max-w-[960px] mx-auto px-6 pt-8 pb-[72px] space-y-6">
-    <h1 class="m-0 text-2xl font-extrabold text-slate-800">Riwayat Lamaran</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="m-0 text-2xl font-extrabold text-slate-800">Riwayat Lamaran</h1>
+      {{-- Hanya bila tidak ada lamaran yang masih berjalan. --}}
+      @if ($semua->whereNotIn('status', \App\Models\DoctorApplication::TUTUP)->isEmpty())
+        <a href="{{ route('dokter.lamar') }}" class="rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white no-underline hover:bg-teal-700"><i class="fa-solid fa-plus mr-1" aria-hidden="true"></i> Lamar Lagi</a>
+      @endif
+    </div>
+
+    {{-- Lebih dari satu lamaran: pilih yang mau dilihat; semua isi di bawah mengikuti yang dipilih. --}}
+    @if ($semua->count() > 1)
+      <nav class="grid gap-3 sm:grid-cols-2" aria-label="Daftar lamaran Anda">
+        @foreach ($semua as $item)
+          @php $dipilih = $item->id === $application->id; @endphp
+          <a href="{{ route('dokter.riwayat', ['lamaran' => $item->id]) }}" @if ($dipilih) aria-current="page" @endif
+             class="flex items-center justify-between gap-3 rounded-2xl border-2 bg-white p-4 no-underline {{ $dipilih ? 'border-teal-600' : 'border-teal-100 hover:border-teal-400' }}">
+            <span class="min-w-0">
+              <span class="block text-sm font-extrabold text-slate-800">{{ $item->company?->name }}</span>
+              <span class="block text-xs text-slate-500">Dokter {{ $item->jenis === 'spesialis' ? 'Spesialis' : 'Umum' }} · {{ $item->created_at->translatedFormat('d F Y') }}</span>
+            </span>
+            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold {{ $item->status === 'ditolak' ? 'bg-red-50 text-red-700' : 'bg-teal-50 text-teal-800' }}">{{ $item->statusLabel() }}</span>
+          </a>
+        @endforeach
+      </nav>
+    @endif
 
     @if (session('status'))
       <div class="rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm font-semibold text-teal-800">{{ session('status') }}</div>
@@ -84,7 +107,7 @@
         <p class="mt-0 mb-5 text-sm text-slate-500">{{ $application->bisaIsiRekening()
           ? 'Anda sudah lulus kredensial. Lengkapi data rekening, lalu unggah scan NPWP dan halaman depan buku rekening di bawah.'
           : 'Lamaran sudah selesai, data tidak bisa diubah.' }}</p>
-        <form method="POST" action="{{ route('dokter.rekening') }}" class="m-0">
+        <form method="POST" action="{{ route('dokter.rekening', ['lamaran' => $application->id]) }}" class="m-0">
           @csrf
           <fieldset class="m-0 p-0 border-0 grid gap-5 sm:grid-cols-2" @disabled(! $application->bisaIsiRekening())>
           @foreach (\App\Support\DokterForm::setelahKredensial() as $fl)
@@ -108,6 +131,41 @@
             @include('dokter.partials.berkas-baris', ['key' => $fl['name'], 'label' => $fl['label'], 'wajib' => true])
           @endforeach
         </ul>
+      </section>
+    @endif
+
+    {{-- RKK: muncul di tahap Kredensial (menunggu diterbitkan atau perlu diisi) dan tetap bisa dilihat sesudahnya. --}}
+    @php
+      $rkk = in_array($application->status, ['kredensial', 'pemberkasan', 'selesai'], true) ? $application->rkkAktif() : null;
+      $perluDiisi = $rkk && $rkk->status === 'draf' && $application->status === 'kredensial';
+      $sisa = $perluDiisi ? $rkk->sisaButir() : null;
+    @endphp
+    @if ($rkk || $application->status === 'kredensial')
+      <section class="rounded-2xl bg-white border border-teal-100 p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h2 class="m-0 mb-1 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-clipboard-check mr-2" aria-hidden="true"></i>Rincian Kewenangan Klinis (RKK)</h2>
+            <p class="m-0 text-sm text-slate-500">
+              @if (! $rkk)
+                Formulir RKK belum diterbitkan rumah sakit.
+              @elseif ($rkk->status === 'draf')
+                {{ $perluDiisi ? 'Silahkan isi seluruh butir sebelum Anda melaksanakan kredensial.' : 'Formulir belum diselesaikan.' }}
+              @else
+                Ditandatangani {{ $rkk->dokter_signed_at?->translatedFormat('d F Y') }}.
+              @endif
+            </p>
+            @if ($sisa)
+              <p class="m-0 mt-3 inline-block rounded-xl px-4 py-2 text-sm font-bold {{ $sisa['sisa'] ? 'bg-amber-50 text-amber-800' : 'bg-teal-50 text-teal-800' }}">
+                {{ $sisa['sisa']
+                  ? "Tinggal {$sisa['sisa']} dari {$sisa['total']} butir yang perlu diisi"
+                  : "Semua {$sisa['total']} butir terisi, tinggal ditandatangani" }}
+              </p>
+            @endif
+          </div>
+          @if ($rkk)
+            <a href="{{ route('dokter.rkk', ['lamaran' => $application->id]) }}" class="shrink-0 rounded-xl bg-teal-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-teal-700">{{ $rkk->status === 'draf' && $application->status === 'kredensial' ? 'Isi RKK' : 'Lihat RKK' }}</a>
+          @endif
+        </div>
       </section>
     @endif
 
