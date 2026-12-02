@@ -80,8 +80,8 @@ class JobApplicationController extends Controller
 
                 if ($field->type === 'file') {
                     $r = [$base, 'file'];
-                    $r[] = 'mimes:' . implode(',', $opts['mimes'] ?? ['pdf', 'jpg', 'jpeg', 'png']);
-                    $r[] = 'max:' . ($opts['max_kb'] ?? 5120);
+                    $r[] = 'mimes:' . implode(',', ($opts['mimes'] ?? null) ?: ['pdf', 'jpg', 'jpeg', 'png']);
+                    $r[] = 'max:' . (($opts['max_kb'] ?? null) ?: 5120);
                     $rules["files.{$field->name}"] = implode('|', $r);
                 } elseif ($field->type === 'number') {
                     $rules["fields.{$field->name}"] = "{$base}|numeric";

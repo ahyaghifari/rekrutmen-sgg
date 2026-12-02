@@ -208,20 +208,17 @@
 
             @elseif($field->type === 'file')
               @php
-                $mimes  = $opts['mimes'] ?? [];
-                $maxKb  = $opts['max_kb'] ?? null;
+                // Default harus sama dengan validasi server (JobApplicationController::store), supaya keterangan selalu tampil.
+                $mimes  = ($opts['mimes'] ?? null) ?: ['pdf', 'jpg', 'jpeg', 'png'];
+                $maxKb  = ($opts['max_kb'] ?? null) ?: 5120;
                 $accept = collect($mimes)->map(fn($m) => '.'.$m)->implode(',');
-                $maxTxt = $maxKb ? (($maxKb >= 1024) ? round($maxKb / 1024, 1).'MB' : $maxKb.'KB') : null;
+                $maxTxt = $maxKb >= 1024 ? round($maxKb / 1024, 1).' MB' : $maxKb.' KB';
                 $lblId  = 'f-lbl-'.$field->name;
               @endphp
               <label class="sg-upload-area block border-2 border-dashed {{ $hasErr ? 'border-red-600' : 'border-slate-300' }} rounded-2xl py-6 px-5 text-center cursor-pointer hover:border-navy transition-colors duration-150">
                 <i class="fa-solid fa-file-arrow-up text-[22px] text-slate-400"></i>
                 <div class="mt-2.5 text-sm font-bold text-slate-800" id="{{ $lblId }}">Pilih file...</div>
-                @if($mimes || $maxTxt)
-                <div class="mt-1 text-[12.5px] text-slate-500">
-                  {{ $mimes ? 'Format: '.implode(', ', array_map('strtoupper', $mimes)) : '' }}{{ ($mimes && $maxTxt) ? ' · ' : '' }}{{ $maxTxt ? 'Maks. '.$maxTxt : '' }}
-                </div>
-                @endif
+                <div class="mt-1 text-[12.5px] text-slate-500">Format: {{ implode(', ', array_map('strtoupper', $mimes)) }} &middot; Maks. {{ $maxTxt }}</div>
                 <input type="file" name="{{ $inputName }}" accept="{{ $accept }}"
                   {{ $field->is_required ? 'required' : '' }} class="sr-only"
                   onchange="pickFile(this, '{{ $lblId }}')" />

@@ -62,6 +62,24 @@ return [
             ]) : [],
         ],
 
+        // DB `doctor` milik HRIS: HANYA DIBACA, untuk master RKK (rkk_template_groups & rkk_template_items).
+        // Di server pakai user database dengan hak SELECT pada kedua tabel itu saja.
+        'doctor' => [
+            'driver' => 'mysql',
+            'host' => env('DB_DOCTOR_HOST', '127.0.0.1'),
+            'port' => env('DB_DOCTOR_PORT', '3306'),
+            'database' => env('DB_DOCTOR_DATABASE'),
+            'username' => env('DB_DOCTOR_USERNAME'),
+            'password' => env('DB_DOCTOR_PASSWORD', ''),
+            'unix_socket' => env('DB_DOCTOR_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
