@@ -47,6 +47,7 @@ class DokterRkkTest extends TestCase
             $t->timestamps();
         });
         (require database_path('migrations/2026_11_30_100000_create_doctor_application_rkk_tables.php'))->up();
+        (require database_path('migrations/2026_12_02_100000_add_bidang_to_doctor_application_rkk_items.php'))->up();
 
         config(['database.connections.doctor' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => false]]);
         DB::purge('doctor');
@@ -54,6 +55,7 @@ class DokterRkkTest extends TestCase
             $t->id();
             $t->unsignedBigInteger('rkk_template_id');
             $t->string('nama');
+            $t->string('bidang')->nullable();
             $t->unsignedInteger('urutan');
         });
         Schema::connection('doctor')->create('rkk_template_items', function (Blueprint $t) {
@@ -63,12 +65,63 @@ class DokterRkkTest extends TestCase
             $t->unsignedInteger('urutan');
         });
         DB::connection('doctor')->table('rkk_template_groups')->insert([
-            ['id' => 2, 'rkk_template_id' => 7, 'nama' => 'Alergi', 'urutan' => 1],
+            ['id' => 2, 'rkk_template_id' => 7, 'nama' => 'Alergi', 'bidang' => null, 'urutan' => 1],
+            // Master dokter umum (8): dua bidang, kelompok dengan nama yang sama di tiap bidang.
+            ['id' => 3, 'rkk_template_id' => 8, 'nama' => 'Tata Laksana di Instalasi Gawat Darurat', 'bidang' => 'BIDANG SISTEM SARAF', 'urutan' => 1],
+            ['id' => 4, 'rkk_template_id' => 8, 'nama' => 'Tata Laksana di Instalasi Gawat Darurat', 'bidang' => 'BIDANG SISTEM RESPIRASI', 'urutan' => 2],
         ]);
         DB::connection('doctor')->table('rkk_template_items')->insert([
             ['id' => 11, 'rkk_template_group_id' => 2, 'nama' => 'Rinitis alergika', 'urutan' => 1],
             ['id' => 12, 'rkk_template_group_id' => 2, 'nama' => 'Asma bronkial', 'urutan' => 2],
+            ['id' => 21, 'rkk_template_group_id' => 3, 'nama' => 'Kejang demam', 'urutan' => 1],
+            ['id' => 22, 'rkk_template_group_id' => 3, 'nama' => 'Vertigo', 'urutan' => 2],
+            ['id' => 23, 'rkk_template_group_id' => 4, 'nama' => 'Influenza', 'urutan' => 1],
         ]);
+    }
+
+    /** Dokter umum: daftar bertingkat (bidang > kelompok) tanpa huruf, 4 kode, tanggal lulus lengkap, pelatihan ikut tercatat. */
+    public function test_dokter_umum_bertingkat_empat_kode_dan_tanggal_lulus(): void
+    {
+        $user = User::factory()->create(['account_type' => 'dokter']);
+        $company = Company::forceCreate(['name' => 'RS Uji']);
+        $app = DoctorApplication::create([
+            'user_id' => $user->id, 'jenis' => 'umum', 'company_id' => $company->id, 'status' => 'kredensial',
+            'data' => ['nama' => 'Rina', 'gelar_depan' => 'dr.', 'pelatihan' => [
+                ['nama' => 'ACLS', 'tanggal' => '2023-03-17', 'penyelenggara' => 'IHA Primaya'],
+                ['nama' => '', 'tanggal' => null],
+            ]],
+        ]);
+        $rkk = DoctorApplicationRkk::create(['doctor_application_id' => $app->id, 'status' => 'draf', 'rkk_template_id' => 8, 'kepala' => ['spesialis' => 'Dokter Umum']]);
+
+        // Master dibaca tanpa huruf; nomor mulai lagi di tiap bidang.
+        $butir = RkkMaster::butir(8, true);
+        $this->assertSame(['Tata Laksana di Instalasi Gawat Darurat'], $butir->pluck('kelompok')->unique()->all());
+        $blok = RkkMaster::kelompokkan($butir, true);
+        $this->assertSame([[1, true], [1, true]], $blok->map(fn ($b) => [$b['mulai'], $b['bidangBaru']])->all());
+
+        $this->actingAs($user)->get(route('dokter.rkk'))->assertOk()
+            ->assertSeeInOrder(['BIDANG SISTEM SARAF', 'Kejang demam', 'BIDANG SISTEM RESPIRASI', 'Influenza'])
+            ->assertSee('Memerlukan supervisi.')->assertDontSee('Kompetensi sebagian')->assertSee('Pendidikan Profesi Dokter')
+            ->assertSee('Tanggal lulus')->assertDontSee('Tahun lulus')->assertSee('ACLS')->assertSee('IHA Primaya');
+
+        $sidik = RkkMaster::sidik($butir);
+        $kirim = fn (array $isian, string $aksi, array $lulus) => $this->actingAs($user)
+            ->post(route('dokter.rkk.simpan'), ['isian' => json_encode($isian), 'sidik' => $sidik, 'aksi' => $aksi, 'universitas' => 'Universitas Uji'] + $lulus);
+
+        // Kode 5 tidak ada untuk dokter umum; tahun lulus tidak berlaku; tanggal di masa depan ditolak.
+        $kirim([21 => 1, 22 => 5], 'draf', ['tanggal_lulus' => '2020-02-03'])->assertSessionHasNoErrors();
+        $this->assertSame([21 => 1], $rkk->fresh()->draf);
+        $kirim([21 => 1], 'draf', ['tahun_lulus' => '2020'])->assertSessionHasErrors('tahun_lulus');
+        $kirim([21 => 1], 'draf', ['tanggal_lulus' => now()->addYear()->toDateString()])->assertSessionHasErrors('tanggal_lulus');
+        $kirim([21 => 1, 22 => 4, 23 => 2], 'selesai', [])->assertSessionHasErrors('rkk'); // tanggal lulus belum diisi
+
+        $kirim([21 => 1, 22 => 4, 23 => 2], 'selesai', ['tanggal_lulus' => '2020-02-03'])->assertSessionHasNoErrors();
+        $rkk->refresh();
+        $this->assertSame('diajukan', $rkk->status);
+        $this->assertSame(['BIDANG SISTEM SARAF', 'BIDANG SISTEM SARAF', 'BIDANG SISTEM RESPIRASI'], $rkk->items->pluck('bidang')->all());
+        $this->assertSame('2020-02-03', $rkk->kepala['tanggal_lulus']);
+        $this->assertSame([['nama' => 'ACLS', 'tanggal' => '2023-03-17', 'penyelenggara' => 'IHA Primaya']], $rkk->kepala['pelatihan']); // pelatihan kosong dibuang
+        $this->assertSame($rkk->hashIsi(), $rkk->dokter_hash);
     }
 
     public function test_isi_draf_tanda_tangan_dan_snapshot(): void

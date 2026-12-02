@@ -32,7 +32,7 @@
       <div class="mt-5 rounded-2xl border-2 border-teal-600 bg-teal-50 p-5">
         <h2 class="m-0 text-lg font-extrabold text-teal-800">Kode Kewenangan</h2>
         <ol class="m-0 mt-4 p-0 list-none space-y-3">
-          @foreach (\App\Models\DoctorApplicationRkk::KODE as $k => $label)
+          @foreach ($kode as $k => $label)
             <li class="flex items-center gap-3">
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-600 text-base font-extrabold text-white">{{ $k }}</span>
               <span class="text-base font-semibold text-slate-800">{{ $label }}</span>
@@ -78,16 +78,40 @@
               class="wajib w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:border-teal-600 focus:ring-teal-600">
           </div>
           <div>
-            <label for="tahun_lulus" class="block text-sm font-semibold text-slate-700 mb-2">Tahun lulus <span class="text-red-500">*</span></label>
-            <input id="tahun_lulus" name="tahun_lulus" form="form-rkk" type="number" min="1950" max="{{ date('Y') }}" inputmode="numeric" value="{{ old('tahun_lulus', $kepala['tahun_lulus'] ?? '') }}"
-              class="wajib w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:border-teal-600 focus:ring-teal-600">
+            @if ($umum)
+              {{-- Dokter umum: tanggal lulus lengkap, tercetak di halaman depan RKK. --}}
+              <label for="tanggal_lulus" class="block text-sm font-semibold text-slate-700 mb-2">Tanggal lulus <span class="text-red-500">*</span></label>
+              <input id="tanggal_lulus" name="tanggal_lulus" form="form-rkk" type="date" min="1950-01-01" max="{{ date('Y-m-d') }}" value="{{ old('tanggal_lulus', $kepala['tanggal_lulus'] ?? '') }}"
+                class="wajib w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:border-teal-600 focus:ring-teal-600">
+            @else
+              <label for="tahun_lulus" class="block text-sm font-semibold text-slate-700 mb-2">Tahun lulus <span class="text-red-500">*</span></label>
+              <input id="tahun_lulus" name="tahun_lulus" form="form-rkk" type="number" min="1950" max="{{ date('Y') }}" inputmode="numeric" value="{{ old('tahun_lulus', $kepala['tahun_lulus'] ?? '') }}"
+                class="wajib w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:border-teal-600 focus:ring-teal-600">
+            @endif
           </div>
         </div>
       @else
         <dl class="m-0 mt-4 grid gap-4 sm:grid-cols-3 text-sm">
           <div class="sm:col-span-2"><dt class="font-semibold text-slate-400">Universitas</dt><dd class="m-0 mt-0.5 font-semibold text-slate-800">{{ ($kepala['universitas'] ?? null) ?: '—' }}</dd></div>
-          <div><dt class="font-semibold text-slate-400">Tahun lulus</dt><dd class="m-0 mt-0.5 font-semibold text-slate-800">{{ ($kepala['tahun_lulus'] ?? null) ?: '—' }}</dd></div>
+          @if ($umum)
+            <div><dt class="font-semibold text-slate-400">Tanggal lulus</dt><dd class="m-0 mt-0.5 font-semibold text-slate-800">{{ ! empty($kepala['tanggal_lulus']) ? \Illuminate\Support\Carbon::parse($kepala['tanggal_lulus'])->translatedFormat('d F Y') : '—' }}</dd></div>
+          @else
+            <div><dt class="font-semibold text-slate-400">Tahun lulus</dt><dd class="m-0 mt-0.5 font-semibold text-slate-800">{{ ($kepala['tahun_lulus'] ?? null) ?: '—' }}</dd></div>
+          @endif
         </dl>
+      @endif
+
+      {{-- Dokter umum: pelatihan dari isian lamaran dicetak di halaman depan RKK. Sesudah tanda tangan memakai salinan beku. --}}
+      @if ($umum)
+        @php $pelatihan = collect($kepala['pelatihan'] ?? ($application->data['pelatihan'] ?? []))->filter(fn ($p) => filled($p['nama'] ?? null)); @endphp
+        <div class="mt-6 border-t border-slate-100 pt-5">
+          <h3 class="m-0 text-sm font-extrabold text-slate-800">Pelatihan yang akan tercetak pada RKK</h3>
+          @forelse ($pelatihan as $p)
+            <p class="m-0 mt-2 text-sm text-slate-700"><b>{{ $p['nama'] }}</b> · {{ ! empty($p['tanggal']) ? \Illuminate\Support\Carbon::parse($p['tanggal'])->translatedFormat('d F Y') : 'tanggal belum diisi' }} · {{ $p['penyelenggara'] ?? '-' }}</p>
+          @empty
+            <p class="m-0 mt-2 text-sm text-slate-500">Belum ada data pelatihan pada lamaran Anda.</p>
+          @endforelse
+        </div>
       @endif
     </section>
 
@@ -96,10 +120,15 @@
     @endif
 
     <div id="daftar" class="space-y-3">
-      @foreach ($kelompok as $namaKelompok => $baris)
+      @foreach ($blok as $b)
+          @php $baris = $b['butir']; @endphp
+          {{-- Dokter umum: judul bidang di atas kelompok-kelompoknya. --}}
+          @if ($b['bidangBaru'])
+            <h2 class="m-0 mt-6 mb-1 px-1 text-base font-extrabold uppercase tracking-wide text-teal-800">{{ $b['bidang'] }}</h2>
+          @endif
           <details class="rounded-2xl bg-white border border-teal-100" open>
             <summary class="cursor-pointer px-5 py-4 text-sm font-bold text-teal-800">
-              {{ $namaKelompok }}
+              {{ $b['kelompok'] }}
               <span class="hitung ml-1 font-semibold text-slate-400"></span>
             </summary>
             <div class="px-5 pb-4">
@@ -107,23 +136,23 @@
                 <div class="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm">
                   <span class="font-semibold text-slate-600">Isi yang masih kosong di kelompok ini dengan</span>
                   <select class="massal rounded-lg border-slate-300 text-sm" aria-label="Kode untuk mengisi kelompok">
-                    @for ($k = 1; $k <= 5; $k++)<option value="{{ $k }}">{{ $k }}</option>@endfor
+                    @foreach (array_keys($kode) as $k)<option value="{{ $k }}">{{ $k }}</option>@endforeach
                   </select>
                   <button type="button" class="isi-massal rounded-lg bg-teal-600 px-3 py-1.5 font-bold text-white hover:bg-teal-700">Terapkan</button>
                 </div>
               @endif
               <ol class="m-0 p-0 list-none divide-y divide-slate-100">
-                @foreach ($baris as $b)
+                @foreach ($baris as $item)
                   <li class="flex items-center gap-3 py-2 text-sm">
-                    <span class="w-8 shrink-0 text-slate-400">{{ $loop->iteration }}.</span>
-                    <span class="min-w-0 flex-1 text-slate-800">{{ $b->nama }}</span>
+                    <span class="w-8 shrink-0 text-slate-400">{{ $b['mulai'] + $loop->index }}.</span>
+                    <span class="min-w-0 flex-1 text-slate-800">{{ $item->nama }}</span>
                     @if ($bisaIsi)
-                      <select data-id="{{ $b->id }}" class="kode w-20 shrink-0 rounded-lg border-2 border-slate-300 py-1.5 text-sm font-bold focus:border-teal-600 focus:ring-teal-600" aria-label="Kode untuk {{ $b->nama }}">
+                      <select data-id="{{ $item->id }}" class="kode w-20 shrink-0 rounded-lg border-2 border-slate-300 py-1.5 text-sm font-bold focus:border-teal-600 focus:ring-teal-600" aria-label="Kode untuk {{ $item->nama }}">
                         <option value="">—</option>
-                        @for ($k = 1; $k <= 5; $k++)<option value="{{ $k }}" @selected(($isian[$b->id] ?? null) == $k)>{{ $k }}</option>@endfor
+                        @foreach (array_keys($kode) as $k)<option value="{{ $k }}" @selected(($isian[$item->id] ?? null) == $k)>{{ $k }}</option>@endforeach
                       </select>
                     @else
-                      <span class="w-10 shrink-0 text-center font-extrabold text-teal-800">{{ $isian[$b->id] ?? '—' }}</span>
+                      <span class="w-10 shrink-0 text-center font-extrabold text-teal-800">{{ $isian[$item->id] ?? '—' }}</span>
                     @endif
                   </li>
                 @endforeach

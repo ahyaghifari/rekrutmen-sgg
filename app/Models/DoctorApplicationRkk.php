@@ -29,6 +29,26 @@ class DoctorApplicationRkk extends Model
         5 => 'Tidak dimintakan kewenangannya, karena fasilitas/sarpras/SDM tidak tersedia',
     ];
 
+    /** Kode untuk dokter umum (4 kode, sama dengan HRIS). Spesialis memakai KODE (5 kode). */
+    public const KODE_UMUM = [
+        1 => 'Kompetensi sepenuhnya.',
+        2 => 'Memerlukan supervisi.',
+        3 => 'Tidak dimintakan kewenangannya, karena di luar kompetensinya.',
+        4 => 'Tidak dimintakan kewenangannya, karena fasilitas tidak tersedia.',
+    ];
+
+    /** Dokter umum? Dari nama spesialis pada kepala formulir ("Dokter Umum" untuk master tanpa spesialis). */
+    public function umum(): bool
+    {
+        return ($this->kepala['spesialis'] ?? null) === 'Dokter Umum';
+    }
+
+    /** Kode yang boleh diisi dokter pada RKK ini. */
+    public function kode(): array
+    {
+        return $this->umum() ? self::KODE_UMUM : self::KODE;
+    }
+
     /**
      * Butir draf yang belum diisi, dihitung terhadap master saat ini. Null bila master tidak terbaca atau kosong,
      * supaya halaman riwayat tetap tampil.
