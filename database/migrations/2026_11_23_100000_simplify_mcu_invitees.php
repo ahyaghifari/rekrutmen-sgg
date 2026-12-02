@@ -20,24 +20,29 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Aman dijalankan ulang: kolom yang sudah ada (mis. dipasang manual di server) dilewati. */
     public function up(): void
     {
         Schema::table('mcu_invitees', function (Blueprint $table) {
+            $baru = fn (string $kolom) => ! Schema::hasColumn('mcu_invitees', $kolom);
+
             // Dokumen hasil MCU dari dokter (path di disk `rekrutmen`, lihat McuBerkas di HRIS).
-            $table->string('file_path')->nullable()->after('catatan_mcu');
-            $table->enum('keputusan_dokter', ['fit', 'fit_with_note', 'unfit'])->nullable()->after('file_path');
-            $table->text('catatan_dokter')->nullable()->after('keputusan_dokter');
+            $baru('file_path') && $table->string('file_path')->nullable()->after('catatan_mcu');
+            $baru('keputusan_dokter') && $table->enum('keputusan_dokter', ['fit', 'fit_with_note', 'unfit'])->nullable()->after('file_path');
+            $baru('catatan_dokter') && $table->text('catatan_dokter')->nullable()->after('keputusan_dokter');
             // id user HRIS (bukan FK: user ada di DB lain), string supaya tidak terikat tipe id.
-            $table->string('dokter_user_id')->nullable()->after('catatan_dokter');
-            $table->timestamp('dokter_at')->nullable()->after('dokter_user_id');
-            $table->string('decided_by')->nullable()->after('dokter_at');
-            $table->timestamp('decided_at')->nullable()->after('decided_by');
+            $baru('dokter_user_id') && $table->string('dokter_user_id')->nullable()->after('catatan_dokter');
+            $baru('dokter_at') && $table->timestamp('dokter_at')->nullable()->after('dokter_user_id');
+            $baru('decided_by') && $table->string('decided_by')->nullable()->after('dokter_at');
+            $baru('decided_at') && $table->timestamp('decided_at')->nullable()->after('decided_by');
         });
 
-        Schema::table('companies', function (Blueprint $table) {
-            // true: keputusan dokter langsung jadi keputusan akhir (tanpa langkah HR). false: HR memutuskan terpisah.
-            $table->boolean('mcu_ikut_dokter')->default(false)->after('requires_mcu');
-        });
+        if (! Schema::hasColumn('companies', 'mcu_ikut_dokter')) {
+            Schema::table('companies', function (Blueprint $table) {
+                // true: keputusan dokter langsung jadi keputusan akhir (tanpa langkah HR). false: HR memutuskan terpisah.
+                $table->boolean('mcu_ikut_dokter')->default(false)->after('requires_mcu');
+            });
+        }
 
         // enum status_mcu tambah fit_with_note. MODIFY khusus MySQL (sama dengan migrasi reschedule_status).
         if (DB::getDriverName() === 'mysql') {

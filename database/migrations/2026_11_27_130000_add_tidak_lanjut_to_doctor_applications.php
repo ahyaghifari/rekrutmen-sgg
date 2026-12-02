@@ -12,11 +12,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Aman dijalankan ulang: kolom yang sudah ada (mis. dipasang manual di server) dilewati.
         Schema::table('doctor_applications', function (Blueprint $table) {
-            $table->text('tidak_lanjut_alasan')->nullable();
-            $table->string('tidak_lanjut_tahap', 30)->nullable();
-            $table->timestamp('tidak_lanjut_at')->nullable();
-            $table->string('tidak_lanjut_by', 26)->nullable(); // users.id HRIS
+            $baru = fn (string $kolom) => ! Schema::hasColumn('doctor_applications', $kolom);
+
+            $baru('tidak_lanjut_alasan') && $table->text('tidak_lanjut_alasan')->nullable();
+            $baru('tidak_lanjut_tahap') && $table->string('tidak_lanjut_tahap', 30)->nullable();
+            $baru('tidak_lanjut_at') && $table->timestamp('tidak_lanjut_at')->nullable();
+            $baru('tidak_lanjut_by') && $table->string('tidak_lanjut_by', 26)->nullable(); // users.id HRIS
         });
     }
 

@@ -12,15 +12,24 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** Aman dijalankan ulang: kolom/indeks yang sudah ada (mis. dipasang manual di server) dilewati. */
     public function up(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-            $table->string('user_interview_token', 64)->nullable()->unique();
+            if (! Schema::hasColumn('companies', 'user_interview_token')) {
+                $table->string('user_interview_token', 64)->nullable()->unique();
+            } elseif (! Schema::hasIndex('companies', 'companies_user_interview_token_unique')) {
+                $table->unique('user_interview_token');
+            }
         });
 
         Schema::table('interview_results', function (Blueprint $table) {
-            $table->softDeletes();
-            $table->string('deleted_by', 26)->nullable(); // ULID user HRIS yang menghapus
+            if (! Schema::hasColumn('interview_results', 'deleted_at')) {
+                $table->softDeletes();
+            }
+            if (! Schema::hasColumn('interview_results', 'deleted_by')) {
+                $table->string('deleted_by', 26)->nullable(); // ULID user HRIS yang menghapus
+            }
         });
     }
 

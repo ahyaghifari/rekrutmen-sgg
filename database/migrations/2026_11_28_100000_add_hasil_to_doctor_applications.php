@@ -12,9 +12,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Aman dijalankan ulang: kolom yang sudah ada (mis. dipasang manual di server) dilewati.
         Schema::table('doctor_applications', function (Blueprint $table) {
-            $table->date('tmt')->nullable();
-            $table->timestamp('selesai_at')->nullable();
+            Schema::hasColumn('doctor_applications', 'tmt') || $table->date('tmt')->nullable();
+            Schema::hasColumn('doctor_applications', 'selesai_at') || $table->timestamp('selesai_at')->nullable();
         });
     }
 

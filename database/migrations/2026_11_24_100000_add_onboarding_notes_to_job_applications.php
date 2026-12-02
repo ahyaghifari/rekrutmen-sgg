@@ -12,6 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Aman dijalankan ulang: dilewati bila kolom sudah ada (mis. dipasang manual di server).
+        if (Schema::hasColumn('job_applications', 'onboarding_notes')) {
+            return;
+        }
+
         Schema::table('job_applications', function (Blueprint $table) {
             $table->text('onboarding_notes')->nullable()->after('onboarding_time');
         });
