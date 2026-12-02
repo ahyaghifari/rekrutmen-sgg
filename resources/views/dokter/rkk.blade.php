@@ -121,15 +121,15 @@
 
     {{-- Pengingat arti kode yang menempel di atas layar selama dokter menggulir daftar butir; bisa dilipat. Hanya saat mengisi. --}}
     @if ($bisaIsi && $total > 0)
-      <div id="kode-lengket" x-data="{ buka: true }" class="sticky top-0 z-20 -mx-2 rounded-xl border border-teal-300 bg-white/95 px-4 py-2 shadow-md backdrop-blur">
+      <div id="kode-lengket" x-data="{ buka: true }" class="sticky top-0 z-20 -mx-2 rounded-xl border border-teal-300 bg-white/95 px-5 py-3 shadow-md backdrop-blur">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-xs font-extrabold uppercase tracking-wide text-teal-800">Arti kode</span>
-          <button type="button" x-on:click="buka = !buka" class="text-xs font-semibold text-teal-700 underline" x-text="buka ? 'Sembunyikan' : 'Tampilkan'"></button>
+          <span class="text-sm font-extrabold uppercase tracking-wide text-teal-800">Arti kode</span>
+          <button type="button" x-on:click="buka = !buka" class="text-sm font-semibold text-teal-700 underline" x-text="buka ? 'Sembunyikan' : 'Tampilkan'"></button>
         </div>
-        <ul x-show="buka" class="m-0 mt-1.5 grid list-none gap-x-6 gap-y-1 p-0 sm:grid-cols-2">
+        <ul x-show="buka" class="m-0 mt-2 grid list-none gap-x-6 gap-y-1.5 p-0 sm:grid-cols-2">
           @foreach ($kode as $k => $label)
-            <li class="flex items-start gap-2 text-xs leading-snug text-slate-700">
-              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[11px] font-extrabold text-white">{{ $k }}</span>
+            <li class="flex items-start gap-2.5 text-sm leading-snug text-slate-700">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-extrabold text-white">{{ $k }}</span>
               <span>{{ $label }}</span>
             </li>
           @endforeach
@@ -138,15 +138,22 @@
     @endif
 
     <div id="daftar" class="space-y-3">
+      @php $bidangBuka = false; @endphp
       @foreach ($blok as $b)
           @php $baris = $b['butir']; @endphp
-          {{-- Dokter umum: judul bidang di atas kelompok-kelompoknya. --}}
+          {{-- Dokter umum: bidang = lipatan yang membungkus kelompok-kelompoknya, dengan jumlah butir terisi di judulnya. --}}
           @if ($b['bidangBaru'])
-            <h2 class="m-0 mt-6 mb-1 px-1 text-base font-extrabold uppercase tracking-wide text-teal-800">{{ $b['bidang'] }}</h2>
+            @if ($bidangBuka)</div></details>@endif
+            <details class="bidang mt-6" open>
+              <summary class="cursor-pointer px-1 text-base font-extrabold uppercase tracking-wide text-teal-800">{{ $b['bidang'] }}
+                <span class="hitung-bidang ml-1 text-sm font-semibold normal-case tracking-normal text-slate-400"></span>
+              </summary>
+              <div class="mt-2 space-y-3">
+            @php $bidangBuka = true; @endphp
           @endif
-          <details class="rounded-2xl bg-white border border-teal-100" open>
+          <details class="kelompok rounded-2xl bg-white border border-teal-100" open>
             <summary class="cursor-pointer px-5 py-4 text-sm font-bold text-teal-800">
-              {{ $b['kelompok'] }}
+              {{ $b['kelompok'] }}@if ($b['bidang']) <span class="font-semibold text-slate-400">– {{ \Illuminate\Support\Str::title(mb_strtolower($b['bidang'])) }}</span>@endif
               <span class="hitung ml-1 font-semibold text-slate-400"></span>
             </summary>
             <div class="px-5 pb-4">
@@ -178,6 +185,7 @@
             </div>
           </details>
       @endforeach
+      @if ($bidangBuka)</div></details>@endif
     </div>
   </main>
 
@@ -203,9 +211,11 @@
           const terisi = kode.filter(s => s.value).length;
           document.getElementById('terisi').textContent = terisi;
           document.getElementById('selesai').disabled = terisi !== kode.length || [...wajib].some(i => !i.value.trim());
+          // Jumlah butir terisi/total per kelompok dan per bidang (bidang menjumlah semua kelompok di dalamnya).
           document.querySelectorAll('#daftar details').forEach(d => {
             const isi = [...d.querySelectorAll('select.kode')];
-            d.querySelector('.hitung').textContent = `(${isi.filter(s => s.value).length}/${isi.length})`;
+            const label = d.querySelector('.hitung, .hitung-bidang');
+            label.textContent = `(${isi.filter(s => s.value).length}/${isi.length})`;
           });
         };
 

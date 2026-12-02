@@ -101,6 +101,8 @@ class DokterRkkTest extends TestCase
 
         $this->actingAs($user)->get(route('dokter.rkk'))->assertOk()
             ->assertSeeInOrder(['BIDANG SISTEM SARAF', 'Kejang demam', 'BIDANG SISTEM RESPIRASI', 'Influenza'])
+            ->assertSee('class="bidang', false)->assertSee('hitung-bidang', false) // bidang = lipatan dengan jumlah butir
+            ->assertSee('– Bidang Sistem Saraf', false) // nama bidang di ujung judul kelompok
             ->assertSee('Memerlukan supervisi.')->assertDontSee('Kompetensi sebagian')->assertSee('Pendidikan Profesi Dokter')
             ->assertSee('Tanggal lulus')->assertDontSee('Tahun lulus')->assertSee('ACLS')->assertSee('IHA Primaya');
 
