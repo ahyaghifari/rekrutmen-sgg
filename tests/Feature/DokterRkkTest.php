@@ -104,11 +104,14 @@ class DokterRkkTest extends TestCase
             ->assertSee('class="bidang', false)->assertSee('hitung-bidang', false) // bidang = lipatan dengan jumlah butir
             ->assertSee('– Bidang Sistem Saraf', false) // nama bidang di ujung judul kelompok
             ->assertSee('Memerlukan supervisi.')->assertDontSee('Kompetensi sebagian')->assertSee('Pendidikan Profesi Dokter')
-            ->assertSee('Tanggal lulus')->assertDontSee('Tahun lulus')->assertSee('ACLS')->assertSee('IHA Primaya');
+            ->assertSee('Tanggal lulus')->assertDontSee('Tahun lulus')->assertSee('ACLS')->assertSee('IHA Primaya')
+            ->assertSee('CV Anda wajib memuat daftar pelatihan'); // pemberitahuan bila pelatihan dikosongkan
 
         $sidik = RkkMaster::sidik($butir);
         $kirim = fn (array $isian, string $aksi, array $lulus) => $this->actingAs($user)
-            ->post(route('dokter.rkk.simpan'), ['isian' => json_encode($isian), 'sidik' => $sidik, 'aksi' => $aksi, 'universitas' => 'Universitas Uji'] + $lulus);
+            ->post(route('dokter.rkk.simpan'), ['isian' => json_encode($isian), 'sidik' => $sidik, 'aksi' => $aksi, 'universitas' => 'Universitas Uji',
+                // Pelatihan diperbarui dokter di halaman RKK (ACLS dari lamaran diganti, baris tanpa nama dibuang).
+                'pelatihan' => [['nama' => 'ACLS Baru', 'tanggal' => '2023-03-17', 'penyelenggara' => 'IHA Primaya'], ['nama' => '', 'tanggal' => '']]] + $lulus);
 
         // Kode 5 tidak ada untuk dokter umum; tahun lulus tidak berlaku; tanggal di masa depan ditolak.
         $kirim([21 => 1, 22 => 5], 'draf', ['tanggal_lulus' => '2020-02-03'])->assertSessionHasNoErrors();
@@ -122,7 +125,7 @@ class DokterRkkTest extends TestCase
         $this->assertSame('diajukan', $rkk->status);
         $this->assertSame(['BIDANG SISTEM SARAF', 'BIDANG SISTEM SARAF', 'BIDANG SISTEM RESPIRASI'], $rkk->items->pluck('bidang')->all());
         $this->assertSame('2020-02-03', $rkk->kepala['tanggal_lulus']);
-        $this->assertSame([['nama' => 'ACLS', 'tanggal' => '2023-03-17', 'penyelenggara' => 'IHA Primaya']], $rkk->kepala['pelatihan']); // pelatihan kosong dibuang
+        $this->assertSame([['nama' => 'ACLS Baru', 'tanggal' => '2023-03-17', 'penyelenggara' => 'IHA Primaya']], $rkk->kepala['pelatihan']); // hasil perbaikan dokter, baris kosong dibuang
         $this->assertSame($rkk->hashIsi(), $rkk->dokter_hash);
     }
 

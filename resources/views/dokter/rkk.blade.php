@@ -101,18 +101,38 @@
         </dl>
       @endif
 
-      {{-- Dokter umum: pelatihan dari isian lamaran dicetak di halaman depan RKK. Sesudah tanda tangan memakai salinan beku. --}}
-      @if ($umum)
-        @php $pelatihan = collect($kepala['pelatihan'] ?? ($application->data['pelatihan'] ?? []))->filter(fn ($p) => filled($p['nama'] ?? null)); @endphp
-        <div class="mt-6 border-t border-slate-100 pt-5">
-          <h3 class="m-0 text-sm font-extrabold text-slate-800">Pelatihan yang akan tercetak pada RKK</h3>
+      {{-- Pelatihan (umum dan spesialis): awalnya dari isian lamaran, bisa diperbarui di sini; tercetak di halaman depan RKK.
+           Data lamaran tidak berubah. Sesudah tanda tangan memakai salinan beku. --}}
+      <div class="mt-6 border-t border-slate-100 pt-5">
+        <h3 class="m-0 text-sm font-extrabold text-slate-800">Pelatihan</h3>
+        @if ($bisaIsi)
+          <p class="m-0 mt-1 mb-3 text-sm text-slate-500">Pelatihan yang Anda isi di lamaran sudah terisi di sini. Tambah, ubah, atau hapus sesuai kebutuhan; semuanya akan tercetak pada RKK.</p>
+          <p class="mb-3 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+            <i class="fa-solid fa-circle-info mt-0.5" aria-hidden="true"></i>
+            <span>Jika pelatihan dikosongkan atau tidak diisi, pada RKK akan tercetak "Terlampir di <i>Curriculum Vitae</i>". Maka <b>CV Anda wajib memuat daftar pelatihan</b> dan dilampirkan.</span>
+          </p>
+          <div x-data="{ baris: @js(array_values($pelatihan)) }">
+            <template x-for="(p, i) in baris" :key="i">
+              <div class="mb-3 grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[2fr_1fr_2fr_auto] sm:items-end">
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama pelatihan</label>
+                  <input :name="`pelatihan[${i}][nama]`" form="form-rkk" type="text" maxlength="200" x-model="p.nama" class="w-full rounded-lg border-2 border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-teal-600"></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                  <input :name="`pelatihan[${i}][tanggal]`" form="form-rkk" type="date" max="{{ date('Y-m-d') }}" x-model="p.tanggal" class="w-full rounded-lg border-2 border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-teal-600"></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Penyelenggara</label>
+                  <input :name="`pelatihan[${i}][penyelenggara]`" form="form-rkk" type="text" maxlength="200" x-model="p.penyelenggara" class="w-full rounded-lg border-2 border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-teal-600"></div>
+                <button type="button" x-on:click="baris.splice(i, 1)" class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Hapus</button>
+              </div>
+            </template>
+            <button type="button" x-on:click="baris.push({ nama: '', tanggal: '', penyelenggara: '' })" class="rounded-lg border border-teal-300 px-4 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50">+ Tambah pelatihan</button>
+          </div>
+        @else
           @forelse ($pelatihan as $p)
-            <p class="m-0 mt-2 text-sm text-slate-700"><b>{{ $p['nama'] }}</b> · {{ ! empty($p['tanggal']) ? \Illuminate\Support\Carbon::parse($p['tanggal'])->translatedFormat('d F Y') : 'tanggal belum diisi' }} · {{ $p['penyelenggara'] ?? '-' }}</p>
+            <p class="m-0 mt-2 text-sm text-slate-700"><b>{{ $p['nama'] }}</b> · {{ ! empty($p['tanggal']) ? \Illuminate\Support\Carbon::parse($p['tanggal'])->translatedFormat('d F Y') : 'tanggal tidak diisi' }} · {{ $p['penyelenggara'] ?? '-' }}</p>
           @empty
-            <p class="m-0 mt-2 text-sm text-slate-500">Belum ada data pelatihan pada lamaran Anda.</p>
+            <p class="m-0 mt-2 text-sm text-slate-500">Tidak ada pelatihan yang diisi: tercetak "Terlampir di Curriculum Vitae", sehingga CV wajib memuat daftar pelatihan.</p>
           @endforelse
-        </div>
-      @endif
+        @endif
+      </div>
     </section>
 
     @if ($total === 0)
