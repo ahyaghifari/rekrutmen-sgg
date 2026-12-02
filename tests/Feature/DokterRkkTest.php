@@ -211,7 +211,12 @@ class DokterRkkTest extends TestCase
             ['id' => 5, 'nama' => 'Penyakit Dalam', 'status' => 'aktif'], ['id' => 6, 'nama' => 'Spesialis Lama', 'status' => 'nonaktif'],
         ]);
         $this->get(route('dokter.lamar', ['jenis' => 'spesialis']))->assertOk()
-            ->assertSee('<option value="5" >Penyakit Dalam</option>', false)->assertDontSee('Spesialis Lama');
+            ->assertSee('<option value="5" >Penyakit Dalam</option>', false)->assertDontSee('Spesialis Lama')
+            // Rumah sakit dipilih dulu (nomor 1), spesialisasi terkunci sampai itu (nomor 2).
+            ->assertSeeInOrder(['1. Rumah sakit tujuan', '2. Spesialisasi', 'Pilih rumah sakit tujuan dulu'])
+            // Yang wajib ditandai bintang disusul "wajib diisi"; yang boleh kosong ditandai opsional; ada daftar yang perlu disiapkan.
+            ->assertSee('Yang perlu disiapkan')->assertSee('wajib diisi', false)->assertSee('(opsional)', false)
+            ->assertSeeInOrder(['Berkas wajib', 'Pas foto', 'Scan STR', 'CV', 'KTP', 'Ijazah dokter', 'Berkas opsional']);
 
         // Kirim lamaran: semua isian wajib diisi dari definisi form.
         \Illuminate\Support\Facades\Storage::fake('local');
