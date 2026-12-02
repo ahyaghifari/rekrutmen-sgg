@@ -6,13 +6,6 @@
     $sections  = \App\Support\DokterForm::sections();
     $repeaters = \App\Support\DokterForm::repeaters();
 
-    // Ringkasan "yang wajib" dihitung dari definisi form yang sama dengan validasi server (DokterForm), jadi selalu sesuai.
-    $wajibIsi = collect($sections)->flatMap(fn ($s) => $s[2])->filter(fn ($f) => $f['req'] && $f['type'] !== 'file')
-        ->map(fn ($f) => $f['label'].($f['extra'] === 'spesialis' ? ' (spesialis)' : ''))->values();
-    $labelBerkas = \App\Support\DokterForm::documents();
-    $kunciWajib = \App\Support\DokterForm::requiredDocuments();
-    $wajibBerkas = collect($kunciWajib)->map(fn ($k) => $labelBerkas[$k])->values();
-    $opsiBerkas = collect($labelBerkas)->except($kunciWajib)->values();
     $tandaOpsional = '<span class="ml-1 text-xs font-normal text-slate-400">(opsional)</span>';
     // Bintang merah disusul tulisan "wajib diisi" di setiap isian yang wajib.
     $tandaWajib = '<span class="text-red-500">* <span class="text-xs font-semibold">wajib diisi</span></span>';
@@ -49,31 +42,6 @@
 
     <h1 class="m-0 text-2xl font-extrabold text-slate-800">Formulir Lamaran Dokter</h1>
     <p class="mt-1 mb-6 text-sm text-slate-500">Dokter umum melamar ke rumah sakit yang sedang membuka penerimaan. Dokter spesialis mengajukan diri langsung ke rumah sakit.</p>
-
-    {{-- Daftar isian & berkas yang wajib, supaya pelamar bisa menyiapkan semuanya sebelum mengisi. --}}
-    <section class="mb-6 rounded-2xl border border-teal-200 bg-teal-50/60 p-6" aria-label="Isian yang wajib">
-      <h2 class="m-0 text-base font-extrabold text-teal-800"><i class="fa-solid fa-list-check mr-2" aria-hidden="true"></i>Yang perlu disiapkan</h2>
-      <p class="mt-1 mb-4 text-sm text-slate-600">Isian bertanda <span class="font-bold text-red-500">*</span> wajib diisi; yang bertanda <i>(opsional)</i> boleh dikosongkan dan bisa dilengkapi kemudian dari halaman riwayat. Tombol Kirim aktif setelah semua yang wajib terisi.</p>
-      <div class="grid gap-6 md:grid-cols-2">
-        <div>
-          <h3 class="m-0 mb-2 text-sm font-bold text-slate-800">Isian wajib</h3>
-          <ul class="m-0 space-y-1 pl-5 text-sm text-slate-700">
-            <li>Rumah sakit tujuan</li>
-            <li x-show="jenis==='spesialis'" x-cloak>Spesialisasi (pilih rumah sakit dulu)</li>
-            @foreach ($wajibIsi as $label)<li>{{ $label }}</li>@endforeach
-            <li>Alamat: provinsi dan kota/kabupaten</li>
-            <li>Riwayat pendidikan, minimal satu baris (jenjang, institusi, program, tahun lulus)</li>
-            <li>Pernyataan data benar (dicentang)</li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="m-0 mb-2 text-sm font-bold text-slate-800">Berkas wajib <span class="font-normal text-slate-500">(PDF/JPG/PNG)</span></h3>
-          <ul class="m-0 space-y-1 pl-5 text-sm text-slate-700">@foreach ($wajibBerkas as $label)<li>{{ $label }}</li>@endforeach</ul>
-          <h3 class="mt-4 mb-2 text-sm font-bold text-slate-800">Berkas opsional</h3>
-          <p class="m-0 text-sm text-slate-600">{{ $opsiBerkas->implode(', ') }}.</p>
-        </div>
-      </div>
-    </section>
 
     <form x-data="{ ok: false, guest: {{ auth()->check() ? 'false' : 'true' }} }" x-init="setInterval(() => ok = $el.checkValidity(), 300)" method="POST" action="{{ route('dokter.kirim') }}" enctype="multipart/form-data" class="space-y-8">
       @csrf
