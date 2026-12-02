@@ -29,17 +29,24 @@ return new class extends Migration
         ['Kemampuan', 'Pemahaman tindakan dasar', 'Step melakukan tindakan dasar IGD (retensi urin kateter, luka terbuka hecting, tampon anterior epistaksis)'],
     ];
 
+    /** Aman dijalankan ulang: kolom/indeks yang sudah ada (mis. dipasang manual di server) dilewati. */
     public function up(): void
     {
         Schema::table('interview_form_aspects', function (Blueprint $table) {
-            $table->boolean('is_dokter')->default(false);
-            $table->string('kelompok', 50)->nullable();
+            if (! Schema::hasColumn('interview_form_aspects', 'is_dokter')) {
+                $table->boolean('is_dokter')->default(false);
+            }
+            if (! Schema::hasColumn('interview_form_aspects', 'kelompok')) {
+                $table->string('kelompok', 50)->nullable();
+            }
         });
 
         Schema::table('interview_results', function (Blueprint $table) {
             // Penilaian dokter tidak punya undangan sesi: tepat satu dari dua kolom ini yang terisi.
             $table->char('interview_invitee_id', 26)->nullable()->change();
-            $table->foreignId('doctor_application_id')->nullable()->constrained()->cascadeOnDelete();
+            if (! Schema::hasColumn('interview_results', 'doctor_application_id')) {
+                $table->foreignId('doctor_application_id')->nullable()->constrained()->cascadeOnDelete();
+            }
             // Batas lama 9,99 — rata-rata 10 tidak muat.
             $table->decimal('average_score', 4, 2)->default(0)->change();
         });
@@ -54,27 +61,39 @@ return new class extends Migration
 
         Schema::table('companies', function (Blueprint $table) {
             // Link /wawancara-dokter/{token}: satu per rumah sakit, kuota dihitung per penilaian tersimpan.
-            $table->string('doctor_interview_token', 80)->nullable()->unique();
-            $table->unsignedSmallInteger('doctor_interview_uses')->default(0);
+            if (! Schema::hasColumn('companies', 'doctor_interview_token')) {
+                $table->string('doctor_interview_token', 80)->nullable()->unique();
+            } elseif (! Schema::hasIndex('companies', 'companies_doctor_interview_token_unique')) {
+                $table->unique('doctor_interview_token');
+            }
+            if (! Schema::hasColumn('companies', 'doctor_interview_uses')) {
+                $table->unsignedSmallInteger('doctor_interview_uses')->default(0);
+            }
         });
 
         Schema::table('doctor_applications', function (Blueprint $table) {
-            $table->date('wawancara_tanggal')->nullable();
-            $table->time('wawancara_jam')->nullable();
-            $table->string('wawancara_tempat', 200)->nullable();
-            $table->string('wawancara_hasil', 20)->nullable(); // lulus | tidak_lulus
-            $table->text('wawancara_catatan')->nullable();
-            $table->timestamp('wawancara_hasil_at')->nullable();
-            $table->string('wawancara_hasil_by', 26)->nullable(); // users.id HRIS
+            $baru = fn (string $kolom) => ! Schema::hasColumn('doctor_applications', $kolom);
+
+            $baru('wawancara_tanggal') && $table->date('wawancara_tanggal')->nullable();
+            $baru('wawancara_jam') && $table->time('wawancara_jam')->nullable();
+            $baru('wawancara_tempat') && $table->string('wawancara_tempat', 200)->nullable();
+            $baru('wawancara_hasil') && $table->string('wawancara_hasil', 20)->nullable(); // lulus | tidak_lulus
+            $baru('wawancara_catatan') && $table->text('wawancara_catatan')->nullable();
+            $baru('wawancara_hasil_at') && $table->timestamp('wawancara_hasil_at')->nullable();
+            $baru('wawancara_hasil_by') && $table->string('wawancara_hasil_by', 26)->nullable(); // users.id HRIS
         });
 
         $this->isiAspekDokter();
     }
 
-    /** 12 aspek default untuk tiap perusahaan yang ditandai rumah sakit. */
+    /** 12 aspek default untuk tiap perusahaan yang ditandai rumah sakit (dilewati bila perusahaan itu sudah punya aspek dokter). */
     private function isiAspekDokter(): void
     {
         foreach (DB::table('companies')->where('is_hospital', true)->pluck('id') as $companyId) {
+            if (DB::table('interview_form_aspects')->where('company_id', $companyId)->where('is_dokter', true)->exists()) {
+                continue;
+            }
+
             $urut = (int) DB::table('interview_form_aspects')->where('company_id', $companyId)->max('sort_order');
 
             DB::table('interview_form_aspects')->insert(array_map(function (array $a) use ($companyId, &$urut) {
