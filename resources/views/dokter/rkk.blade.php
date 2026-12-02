@@ -119,6 +119,24 @@
       <p class="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">Daftar kewenangan belum tersedia. Silakan hubungi rumah sakit.</p>
     @endif
 
+    {{-- Pengingat arti kode yang menempel di atas layar selama dokter menggulir daftar butir; bisa dilipat. Hanya saat mengisi. --}}
+    @if ($bisaIsi && $total > 0)
+      <div id="kode-lengket" x-data="{ buka: true }" class="sticky top-0 z-20 -mx-2 rounded-xl border border-teal-300 bg-white/95 px-4 py-2 shadow-md backdrop-blur">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs font-extrabold uppercase tracking-wide text-teal-800">Arti kode</span>
+          <button type="button" x-on:click="buka = !buka" class="text-xs font-semibold text-teal-700 underline" x-text="buka ? 'Sembunyikan' : 'Tampilkan'"></button>
+        </div>
+        <ul x-show="buka" class="m-0 mt-1.5 grid list-none gap-x-6 gap-y-1 p-0 sm:grid-cols-2">
+          @foreach ($kode as $k => $label)
+            <li class="flex items-start gap-2 text-xs leading-snug text-slate-700">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[11px] font-extrabold text-white">{{ $k }}</span>
+              <span>{{ $label }}</span>
+            </li>
+          @endforeach
+        </ul>
+      </div>
+    @endif
+
     <div id="daftar" class="space-y-3">
       @foreach ($blok as $b)
           @php $baris = $b['butir']; @endphp

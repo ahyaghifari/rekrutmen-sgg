@@ -139,6 +139,7 @@ class DokterRkkTest extends TestCase
         $rkk = DoctorApplicationRkk::create(['doctor_application_id' => $app->id, 'status' => 'draf', 'rkk_template_id' => 7, 'kepala' => ['spesialis' => 'Penyakit Dalam']]);
 
         $this->actingAs($user)->get(route('dokter.rkk'))->assertOk()->assertSee('Rinitis alergika')->assertSee('Selesaikan &amp; tanda tangan', false)
+            ->assertSee('id="kode-lengket"', false) // arti kode menempel di atas saat mengisi
             ->assertSeeInOrder(['RKK Budi, Sp.PD', 'Dokter Spesialis Penyakit Dalam']);
         $sidik = RkkMaster::sidik(RkkMaster::butir(7));
         $sekolah = ['universitas' => 'Universitas Ketikan', 'tahun_lulus' => '2021'];
@@ -214,9 +215,8 @@ class DokterRkkTest extends TestCase
             ->assertSee('<option value="5" >Penyakit Dalam</option>', false)->assertDontSee('Spesialis Lama')
             // Rumah sakit dipilih dulu (nomor 1), spesialisasi terkunci sampai itu (nomor 2).
             ->assertSeeInOrder(['1. Rumah sakit tujuan', '2. Spesialisasi', 'Pilih rumah sakit tujuan dulu'])
-            // Yang wajib ditandai bintang disusul "wajib diisi"; yang boleh kosong ditandai opsional; ada daftar yang perlu disiapkan.
-            ->assertSee('Yang perlu disiapkan')->assertSee('wajib diisi', false)->assertSee('(opsional)', false)
-            ->assertSeeInOrder(['Berkas wajib', 'Pas foto', 'Scan STR', 'CV', 'KTP', 'Ijazah dokter', 'Berkas opsional']);
+            // Yang wajib ditandai bintang disusul "wajib diisi"; yang boleh kosong ditandai opsional (tanpa kartu ringkasan).
+            ->assertSee('wajib diisi', false)->assertSee('(opsional)', false)->assertDontSee('Yang perlu disiapkan');
 
         // Kirim lamaran: semua isian wajib diisi dari definisi form.
         \Illuminate\Support\Facades\Storage::fake('local');
