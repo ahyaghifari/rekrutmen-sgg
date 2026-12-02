@@ -35,6 +35,8 @@ class DokterRkkController extends Controller
             // Judul halaman: nama dokter (beku sesudah tanda tangan; saat draf dari isian lamaran).
             'nama' => $rkk->kepala['nama'] ?? $this->kepalaDokter($application)['nama'],
             'umum' => $rkk->umum(),
+            // Pelatihan pada kepala formulir: perbaikan dokter bila sudah pernah disimpan, selain itu isian lamaran.
+            'pelatihan' => $rkk->kepala['pelatihan'] ?? $this->pelatihanLamaran($application),
             'kode' => $rkk->kode(),
             // Blok per kelompok (di bawah bidang untuk dokter umum), nomor awal sudah dihitung seperti di PDF.
             'blok' => RkkMaster::kelompokkan($butir, $rkk->umum()),
@@ -61,7 +63,12 @@ class DokterRkkController extends Controller
             'universitas' => ['nullable', 'string', 'max:200'],
             'tahun_lulus' => $umum ? ['prohibited'] : ['nullable', 'integer', 'between:1950,'.date('Y')],
             'tanggal_lulus' => $umum ? ['nullable', 'date', 'after_or_equal:1950-01-01', 'before_or_equal:today'] : ['prohibited'],
-        ], attributes: ['tahun_lulus' => 'tahun lulus', 'tanggal_lulus' => 'tanggal lulus']);
+            // Pelatihan (umum dan spesialis): baris yang diperbarui dokter, awalnya dari isian lamaran. Baris tanpa nama dibuang.
+            'pelatihan' => ['nullable', 'array', 'max:30'],
+            'pelatihan.*.nama' => ['nullable', 'string', 'max:200'],
+            'pelatihan.*.tanggal' => ['nullable', 'date', 'before_or_equal:today'],
+            'pelatihan.*.penyelenggara' => ['nullable', 'string', 'max:200'],
+        ], attributes: ['tahun_lulus' => 'tahun lulus', 'tanggal_lulus' => 'tanggal lulus', 'pelatihan.*.tanggal' => 'tanggal pelatihan']);
 
         $butir = RkkMaster::butir($rkk->rkk_template_id, $umum);
         $masuk = (array) json_decode($data['isian'], true);
@@ -76,7 +83,7 @@ class DokterRkkController extends Controller
         $lulus = $umum ? ['tanggal_lulus' => $data['tanggal_lulus'] ?? null] : ['tahun_lulus' => $data['tahun_lulus'] ?? null];
         $rkk->update([
             'draf' => $isian,
-            'kepala' => array_merge($rkk->kepala ?? [], ['universitas' => $data['universitas'] ?? null] + $lulus),
+            'kepala' => array_merge($rkk->kepala ?? [], ['universitas' => $data['universitas'] ?? null, 'pelatihan' => $this->bersihkanPelatihan($data['pelatihan'] ?? [])] + $lulus),
         ]);
 
         if ($data['aksi'] === 'draf') {
@@ -116,7 +123,8 @@ class DokterRkkController extends Controller
             $rkk->update([
                 'status' => 'diajukan',
                 'draf' => null,
-                'kepala' => array_merge($rkk->kepala ?? [], $this->kepalaDokter($application, $rkk->umum())),
+                // Pelatihan: hasil perbaikan dokter di halaman ini; belum pernah disimpan = isian lamaran.
+                'kepala' => array_merge($rkk->kepala ?? [], $this->kepalaDokter($application), ['pelatihan' => $rkk->kepala['pelatihan'] ?? $this->pelatihanLamaran($application)]),
                 'dokter_signed_at' => now(),
                 'dokter_kode' => $this->kodeBaru(),
                 'dokter_hash' => $rkk->hashIsi(),
@@ -126,9 +134,8 @@ class DokterRkkController extends Controller
 
     /**
      * Data diri pada kepala formulir, dari isian lamaran (universitas & tanggal/tahun lulus diketik di halaman RKK).
-     * Dokter umum: pelatihan dari isian lamaran ikut dicetak di halaman depan (spesialis: "Terlampir di CV").
      */
-    private function kepalaDokter(DoctorApplication $application, bool $umum = false): array
+    private function kepalaDokter(DoctorApplication $application): array
     {
         $d = $application->data ?? [];
 
@@ -136,8 +143,20 @@ class DokterRkkController extends Controller
             'nama' => trim(($d['gelar_depan'] ?? '').' '.($d['nama'] ?? '').(! empty($d['gelar_belakang']) ? ', '.$d['gelar_belakang'] : '')),
             'str_nomor' => $d['str_nomor'] ?? null,
             'str_berlaku' => 'Seumur Hidup',
-        ] + ($umum ? ['pelatihan' => collect($d['pelatihan'] ?? [])->filter(fn ($p) => filled($p['nama'] ?? null))
-            ->map(fn ($p) => ['nama' => $p['nama'], 'tanggal' => $p['tanggal'] ?? null, 'penyelenggara' => $p['penyelenggara'] ?? null])->values()->all()] : []);
+        ];
+    }
+
+    /** Pelatihan dari isian lamaran: isian awal form pelatihan di halaman RKK (umum dan spesialis). */
+    private function pelatihanLamaran(DoctorApplication $application): array
+    {
+        return $this->bersihkanPelatihan($application->data['pelatihan'] ?? []);
+    }
+
+    /** Buang baris tanpa nama dan kolom di luar nama, tanggal, penyelenggara. @return list<array{nama: string, tanggal: ?string, penyelenggara: ?string}> */
+    private function bersihkanPelatihan(array $baris): array
+    {
+        return collect($baris)->filter(fn ($p) => is_array($p) && filled($p['nama'] ?? null))
+            ->map(fn ($p) => ['nama' => trim($p['nama']), 'tanggal' => ($p['tanggal'] ?? null) ?: null, 'penyelenggara' => trim((string) ($p['penyelenggara'] ?? '')) ?: null])->values()->all();
     }
 
     /** Pola kode verifikasi HRIS: RKK-{YYMM}-{6 karakter}. */
