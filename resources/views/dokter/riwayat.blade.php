@@ -192,6 +192,30 @@
       </section>
     @endif
 
+    {{-- Jadwal kredensial: sejak Diterima sampai lulus kredensial. Diatur di HRIS. --}}
+    @if (in_array($application->status, ['diterima', 'kredensial'], true))
+      @php $jadwal = $application->jadwalKredensial(); @endphp
+      <section class="rounded-2xl bg-white border border-teal-100 p-8">
+        <h2 class="m-0 mb-5 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-calendar-check mr-2" aria-hidden="true"></i>Jadwal Kredensial</h2>
+        @if ($jadwal)
+          <dl class="m-0 grid gap-4 sm:grid-cols-3 text-sm">
+            @foreach ([
+              ['Tanggal', 'fa-calendar-day', \Illuminate\Support\Carbon::parse($jadwal->tanggal_pelaksanaan)->translatedFormat('l, d F Y')],
+              ['Jam', 'fa-clock', substr($jadwal->jam_mulai, 0, 5).($jadwal->jam_selesai ? ' – '.substr($jadwal->jam_selesai, 0, 5).' WITA' : ' WITA – Selesai')],
+              ['Tempat', 'fa-location-dot', $jadwal->tempat],
+            ] as [$label, $ikon, $v])
+              <div class="flex items-center gap-3 rounded-xl border border-teal-100 p-4">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><i class="fa-solid {{ $ikon }}" aria-hidden="true"></i></span>
+                <div class="min-w-0"><dt class="font-semibold text-slate-400">{{ $label }}</dt><dd class="m-0 mt-0.5 font-semibold text-slate-800 break-words">{{ $v ?: '—' }}</dd></div>
+              </div>
+            @endforeach
+          </dl>
+        @else
+          <p class="m-0 rounded-xl bg-teal-50 p-4 text-sm font-semibold text-teal-800">Jadwal kredensial akan segera diinformasikan.</p>
+        @endif
+      </section>
+    @endif
+
     {{-- Data lamaran: semua isian pelamar (baca saja). Label & urutan diambil dari definisi form (DokterForm), yang kosong disembunyikan.
          Rekening & NPWP tidak di sini karena punya bagian sendiri. --}}
     @php

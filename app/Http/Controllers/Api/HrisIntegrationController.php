@@ -173,6 +173,26 @@ class HrisIntegrationController extends Controller
         return response()->json(['status' => 'queued', 'id' => $notif->id]);
     }
 
+    /** Satu email untuk pelamar dokter; subjek dan isi dari HRIS. Body: doctor_application_id, subject, body. */
+    public function sendDoctorNotification(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'doctor_application_id' => ['required', 'integer'],
+            'subject' => ['required', 'string', 'max:200'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $email = \App\Models\DoctorApplication::with('user')->find($data['doctor_application_id'])?->user?->email;
+        if (! $email) {
+            return response()->json(['message' => 'Lamaran atau email pelamar tidak ditemukan.'], 404);
+        }
+
+        Mail::to($email)->send(new \App\Mail\DoctorNotificationMail($data['subject'], $data['body'])); // ShouldQueue -> queue:work
+        Log::channel('hris')->info('Notifikasi dokter masuk antrean.', ['doctor_application_id' => $data['doctor_application_id'], 'subject' => $data['subject']]);
+
+        return response()->json(['status' => 'queued']);
+    }
+
     /**
      * Kirim semua draft yang ditahan untuk daftar lamaran (mis. penolakan seleksi berkas).
      * Body: job_application_ids[], event? (batasi ke satu event).
