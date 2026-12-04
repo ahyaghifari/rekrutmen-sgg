@@ -44,6 +44,28 @@ class DoctorApplication extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /**
+     * Jadwal kredensial pelamar dari DB `doctor` HRIS (hanya baca): sesi pada undangan pelamar yang aktif, atau sesi milik
+     * pelamar bila undangannya belum dibuat. Null = belum dijadwalkan, atau DB doctor tidak bisa dibaca (dicatat di log).
+     */
+    public function jadwalKredensial(): ?object
+    {
+        try {
+            $db = \Illuminate\Support\Facades\DB::connection('doctor');
+            $sesi = fn () => $db->table('credentialing_sessions as s')->whereNull('s.deleted_at')->whereNull('s.dibatalkan_at')
+                ->select('s.tanggal_pelaksanaan', 's.jam_mulai', 's.jam_selesai', 's.tempat');
+
+            return $sesi()->join('credentialing_invitations as u', 'u.credentialing_session_id', '=', 's.id')
+                ->where('u.doctor_application_id', $this->id)->where('u.penerima_tipe', 'pelamar')
+                ->whereNull('u.dibatalkan_at')->whereNull('u.deleted_at')->orderByDesc('u.created_at')->first()
+                ?? $sesi()->where('s.doctor_application_id', $this->id)->orderByDesc('s.tanggal_pelaksanaan')->first();
+        } catch (\Illuminate\Database\QueryException $e) {
+            report($e); // jadwal bukan alasan untuk menggagalkan halaman riwayat
+
+            return null;
+        }
+    }
+
     /** RKK versi yang berlaku; null bila belum diterbitkan rumah sakit. */
     public function rkkAktif(): ?DoctorApplicationRkk
     {
