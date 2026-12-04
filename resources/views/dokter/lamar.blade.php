@@ -43,7 +43,8 @@
     <h1 class="m-0 text-2xl font-extrabold text-slate-800">Formulir Lamaran Dokter</h1>
     <p class="mt-1 mb-6 text-sm text-slate-500">Dokter umum melamar ke rumah sakit yang sedang membuka penerimaan. Dokter spesialis mengajukan diri langsung ke rumah sakit.</p>
 
-    <form x-data="{ ok: false, guest: {{ auth()->check() ? 'false' : 'true' }} }" x-init="setInterval(() => ok = $el.checkValidity(), 300)" method="POST" action="{{ route('dokter.kirim') }}" enctype="multipart/form-data" class="space-y-8">
+    {{-- Submit ditahan dulu untuk popup konfirmasi (seperti lamaran karyawan); "Ya, Kirim!" memanggil submit() langsung. --}}
+    <form id="form-dokter" x-data="{ ok: false, tanya: false, mengirim: false, guest: {{ auth()->check() ? 'false' : 'true' }} }" x-init="setInterval(() => ok = $el.checkValidity(), 300)" x-on:submit.prevent="tanya = true" method="POST" action="{{ route('dokter.kirim') }}" enctype="multipart/form-data" class="space-y-8">
       @csrf
       @if ($errors->any())
         <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"><ul class="m-0 pl-5">@foreach ($errors->all() as $er)<li>{{ $er }}</li>@endforeach</ul></div>
@@ -155,6 +156,22 @@
       </section>
 
       <div class="text-center"><button type="submit" :disabled="!ok || guest" class="px-8 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-teal-600">Kirim lamaran</button></div>
+
+      {{-- Popup konfirmasi dipindah ke <body> supaya selalu di tengah layar. --}}
+      <template x-teleport="body">
+        <div x-show="tanya" x-cloak x-transition.opacity x-on:keydown.escape.window="if (!mengirim) tanya = false" class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="judul-konfirmasi">
+          <div class="absolute inset-0 bg-black/45 backdrop-blur-sm" x-on:click="if (!mengirim) tanya = false"></div>
+          <div class="relative w-full max-w-sm rounded-[22px] bg-white p-7 text-center shadow-2xl">
+            <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-700"><i class="fa-solid fa-paper-plane text-xl" aria-hidden="true"></i></div>
+            <h3 id="judul-konfirmasi" class="m-0 text-lg font-extrabold text-slate-800">Kirim Lamaran?</h3>
+            <p class="mt-3 mb-0 text-sm leading-relaxed text-slate-500">Pastikan semua data yang Anda isi sudah benar.<br>Lamaran yang sudah dikirim <strong>tidak dapat diubah</strong>.</p>
+            <div class="mt-6 flex gap-2.5">
+              <button type="button" x-on:click="tanya = false" :disabled="mengirim" class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:border-slate-400 disabled:opacity-60">Periksa Kembali</button>
+              <button type="button" x-on:click="mengirim = true; document.getElementById('form-dokter').submit()" :disabled="mengirim" class="flex-1 rounded-xl bg-teal-600 px-4 py-3 text-sm font-bold text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60" x-text="mengirim ? 'Mengirim...' : 'Ya, Kirim!'">Ya, Kirim!</button>
+            </div>
+          </div>
+        </div>
+      </template>
       @endauth
     </form>
   </main>

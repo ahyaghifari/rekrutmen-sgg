@@ -194,7 +194,8 @@
 
     {{-- Jadwal kredensial: sejak Diterima sampai lulus kredensial. Diatur di HRIS. --}}
     @if (in_array($application->status, ['diterima', 'kredensial'], true))
-      @php $jadwal = $application->jadwalKredensial(); @endphp
+      {{-- Selama masih Diterima, undangan di HRIS baru berupa draf: jadwalnya belum ditampilkan. --}}
+      @php $jadwal = $application->status === 'kredensial' ? $application->jadwalKredensial() : null; @endphp
       <section class="rounded-2xl bg-white border border-teal-100 p-8">
         <h2 class="m-0 mb-5 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-calendar-check mr-2" aria-hidden="true"></i>Jadwal Kredensial</h2>
         @if ($jadwal)
