@@ -112,9 +112,6 @@
     <div x-show="tab === 'kompetensi'" class="grid gap-4 lg:grid-cols-[1fr_220px] items-start">
       <div class="space-y-4">
         @foreach ($soal as $i => $q)
-          @if ($i === 0 || $soal[$i - 1]->quiz_section_id !== $q->quiz_section_id)
-            <h2 class="m-0 pt-2 text-sm font-extrabold uppercase tracking-wide text-teal-800">{{ $q->section?->name }}</h2>
-          @endif
           <fieldset id="soal-{{ $i + 1 }}" class="m-0 scroll-mt-40 rounded-2xl border border-teal-100 bg-white p-5">
             <div class="mb-3 text-sm font-semibold text-slate-800">{{ $i + 1 }}. {{ $q->question }}</div>
             @if (empty($q->options))
