@@ -52,7 +52,9 @@
       <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ $errors->first() }}</div>
     @endif
 
-    @if ($tes)
+    {{-- Tes dikerjakan: di paling atas. Setelah tahap ditinjau lewat, kartunya turun ke atas bagian Wawancara. --}}
+    @php $tesDiAtas = in_array($application->status, ['baru', 'ditinjau'], true); @endphp
+    @if ($tes && $tesDiAtas)
       @include('dokter.tes.kartu')
     @endif
 
@@ -171,6 +173,10 @@
           @endif
         </div>
       </section>
+    @endif
+
+    @if ($tes && ! $tesDiAtas)
+      @include('dokter.tes.kartu')
     @endif
 
     {{-- Jadwal wawancara: hanya selama tahap Wawancara. Jadwal diisi HRIS; hasil & catatan penilaian tidak ditampilkan ke pelamar. --}}
