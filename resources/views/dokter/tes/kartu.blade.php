@@ -4,8 +4,8 @@
     $selesai = (bool) $application->tes_selesai_at;
     $langkah = [
         ['Bagian 1', 'Data dan kecocokan (tanpa batas waktu)', (bool) $application->seleksi],
-        ['Bagian 2', 'Kompetensi klinis (30 soal)', $selesai],
-        ['Bagian 3', 'Gambaran diri / DISC (24 nomor)', $selesai],
+        ['Bagian 2', 'Gambaran diri / DISC (24 nomor)', $selesai],
+        ['Bagian 3', 'Kompetensi klinis (30 soal)', $selesai],
     ];
 @endphp
 <section id="tes" class="rounded-2xl bg-white border border-teal-100 p-8" x-data="{ tanya: {{ session('tanya_mulai') ? 'true' : 'false' }}, diterima: {{ session('tes_terkirim') ? 'true' : 'false' }} }">

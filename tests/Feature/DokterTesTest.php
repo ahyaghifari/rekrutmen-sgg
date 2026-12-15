@@ -173,22 +173,28 @@ class DokterTesTest extends TestCase
         $html = $this->get(route('dokter.tes.kerjakan', $p))->assertOk()->getContent();
         $this->assertStringNotContainsString('perfusi tidak perlu dinilai lagi', $html); // pembahasan tidak bocor
 
-        $this->jawab($pg->id, $pg->correct_option, $app)->assertOk();
-        $this->jawab($pg->id, 'bukan pilihan', $app)->assertStatus(422);
-        $this->jawab($esai->id, 'Ditolong dulu.', $app)->assertOk();
-
         [$most, $least] = Quiz::with('questions')->where('type', 'disc')->first()->questions->take(2)->values()->all();
 
-        // Berurutan: DISC ditolak selama Bagian 2 belum lengkap.
-        $this->jawab($most->id, $most->options[0], $app)->assertStatus(422)->assertJson(['habis' => false]);
-        foreach ($kompetensi->slice(1, -1) as $q) {
-            $this->jawab($q->id, $q->options ? collect($q->options)->first(fn ($o) => $o !== $q->correct_option) : 'Jawab.', $app)->assertOk();
-        }
+        // Berurutan: Bagian 2 (DISC) dulu; soal kompetensi ditolak selama DISC belum lengkap.
+        $this->jawab($pg->id, $pg->correct_option, $app)->assertStatus(422)->assertJson(['habis' => false]);
 
         // DISC: pernyataan yang sama tidak boleh sekaligus MOST dan LEAST.
         $this->jawab($most->id, $most->options[0], $app)->assertOk();
         $this->jawab($least->id, $most->options[0], $app)->assertOk();
         $this->assertDatabaseMissing('quiz_answers', ['quiz_question_id' => $most->id]);
+
+        // Lengkapi seluruh DISC (pilihan tiap pernyataan dalam satu nomor berbeda), lalu kompetensi terbuka.
+        foreach (Quiz::with('questions')->where('type', 'disc')->first()->questions->groupBy('quiz_section_id') as $pasang) {
+            foreach ($pasang->values() as $i => $q) {
+                $this->jawab($q->id, $q->options[$i], $app)->assertOk();
+            }
+        }
+        $this->jawab($pg->id, $pg->correct_option, $app)->assertOk();
+        $this->jawab($pg->id, 'bukan pilihan', $app)->assertStatus(422);
+        $this->jawab($esai->id, 'Ditolong dulu.', $app)->assertOk();
+        foreach ($kompetensi->slice(1, -1) as $q) {
+            $this->jawab($q->id, $q->options ? collect($q->options)->first(fn ($o) => $o !== $q->correct_option) : 'Jawab.', $app)->assertOk();
+        }
 
         // Waktu habis: jawaban ditolak, hasil yang sudah tersimpan tetap dinilai.
         $this->travel(40)->minutes();
@@ -207,7 +213,7 @@ class DokterTesTest extends TestCase
         $this->post(route('dokter.tes.data', ['lamaran' => $baru->id]), $this->bagianSatu());
         $this->post(route('dokter.tes.mulai', ['lamaran' => $baru->id]));
         $salinan = QuizAttempt::with('answers')->where('doctor_application_id', $baru->id)->get()->flatMap->answers;
-        $this->assertCount(31, $salinan); // 30 soal Bagian 2 + satu pilihan DISC
+        $this->assertCount(78, $salinan); // 48 pilihan DISC (Bagian 2) + 30 soal kompetensi (Bagian 3)
 
         // Sesudah dikirim, riwayat menampilkan tanda terima.
         $this->post(route('dokter.tes.selesai', ['lamaran' => $baru->id]))->assertSessionHas('tes_terkirim', true);

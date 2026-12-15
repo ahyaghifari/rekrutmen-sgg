@@ -103,8 +103,8 @@ class DokterTesService
             return false;
         }
 
-        // Berurutan: Bagian 3 (DISC) baru menerima jawaban setelah semua soal Bagian 2 terjawab.
-        if ($quiz->type === 'disc' && ! $this->bagian2Lengkap($app)) {
+        // Berurutan: Bagian 3 (kompetensi) baru menerima jawaban setelah semua nomor Bagian 2 (DISC) terjawab.
+        if ($quiz->type === 'bidang' && ! $this->bagian2Lengkap($app)) {
             return false;
         }
 
@@ -133,10 +133,10 @@ class DokterTesService
 
     private function bagian2Lengkap(DoctorApplication $app): bool
     {
-        $kompetensi = $this->kuis()->first();
-        $attempt = QuizAttempt::where('doctor_application_id', $app->id)->where('quiz_id', $kompetensi->id)->first();
+        $disc = $this->kuis()->firstWhere('type', 'disc');
+        $attempt = QuizAttempt::where('doctor_application_id', $app->id)->where('quiz_id', $disc->id)->first();
 
-        return $attempt && $attempt->answers()->count() >= $kompetensi->questions->count();
+        return $attempt && $attempt->answers()->count() >= $disc->questions->count();
     }
 
     /** Kunci tes. Skor kompetensi = benar / jumlah soal pilihan ganda; esai dinilai manual di HRIS. */
