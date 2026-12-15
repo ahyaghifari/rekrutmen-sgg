@@ -180,7 +180,7 @@ class DokterPortalController extends Controller
         return view('dokter.riwayat', [
             'application' => $application,
             'semua'       => DoctorApplication::with('company')->where('user_id', auth()->id())->latest('id')->get(),
-            'documents'   => DokterForm::documents(),
+            'documents'   => DokterForm::documents(ditinjau: $application->sudahDitinjau()),
         ]);
     }
 
@@ -206,7 +206,8 @@ class DokterPortalController extends Controller
     {
         $application = $this->application() ?? abort(404);
         abort_if($application->terkunci(), 403);
-        $documents = DokterForm::documents($application->lulusKredensial()); // berkas rekening/NPWP ditolak sebelum lulus kredensial
+        // Berkas lanjutan ditolak sebelum ditinjau, rekening/NPWP sebelum lulus kredensial.
+        $documents = DokterForm::documents($application->lulusKredensial(), $application->sudahDitinjau());
         abort_unless(array_key_exists($key, $documents), 404);
 
         // Pas foto mengikuti aturan saat melamar (gambar, maks. 2 MB); berkas lain boleh PDF.
