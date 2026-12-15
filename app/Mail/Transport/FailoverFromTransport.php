@@ -37,7 +37,7 @@ class FailoverFromTransport implements TransportInterface
             try {
                 return $this->primary->send($message, $envelope);
             } catch (TransportExceptionInterface $e) {
-                Log::warning('Email: SMTP utama gagal, beralih ke cadangan.', ['error' => $e->getMessage()]);
+                Log::error('Email: SMTP utama gagal, beralih ke cadangan.', ['error' => $e->getMessage()]); // error: tetap tercatat walau LOG_LEVEL production dinaikkan
                 if ($this->skipMinutes > 0) {
                     Cache::put(self::SKIP_KEY, true, now()->addMinutes($this->skipMinutes));
                 }
