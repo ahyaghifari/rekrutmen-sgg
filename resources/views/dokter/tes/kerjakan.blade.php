@@ -26,6 +26,12 @@
             }, 1000);
             setInterval(() => this.kirimAntre(), 5000);
         },
+        {{-- Layar penuh wajib dipicu klik peserta (aturan browser), jadi lewat tombol di header; status mengikuti Esc/keluar manual. --}}
+        penuh: !! document.fullscreenElement,
+        layarPenuh() {
+            if (document.fullscreenElement) document.exitFullscreen();
+            else document.documentElement.requestFullscreen?.().catch(() => {});
+        },
         cegah() { this.tolak = true; setTimeout(() => this.tolak = false, 2000) },
         simpan(id) { this.antre[id] = true; this.kirimAntre(); },
         {{-- Satu pengirim saja supaya urutan jawaban tidak tertukar; yang gagal tetap di antrean. --}}
@@ -70,6 +76,7 @@
             this.$refs.selesai.submit();
         },
      }"
+     @fullscreenchange.document="penuh = !! document.fullscreenElement"
      @paste.prevent="cegah()" @drop.prevent="cegah()">
 
   <header class="sticky top-0 z-40 border-b border-teal-100 bg-white">
@@ -78,6 +85,8 @@
         <div class="truncate text-sm font-extrabold text-slate-800">Tes Seleksi Dokter Umum</div>
         <div class="text-xs text-slate-500" role="status" x-text="info"></div>
       </div>
+      <button type="button" @click="layarPenuh()" class="ml-auto shrink-0 rounded-xl border border-teal-200 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-50"
+              x-text="penuh ? 'Keluar layar penuh' : 'Layar penuh'"></button>
       <div class="text-right shrink-0">
         <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">Sisa waktu</div>
         <div class="text-2xl font-extrabold tabular-nums" :class="sisa < 300 ? 'text-red-600' : 'text-teal-800'"

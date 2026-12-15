@@ -41,6 +41,7 @@
       <div class="relative w-full max-w-[420px] rounded-2xl bg-white p-6">
         <div class="mb-3 text-2xl font-extrabold text-slate-800">Mulai kerjakan?</div>
         <p class="m-0 mb-6 text-base leading-relaxed text-slate-600">Anda punya <strong>30 menit</strong> untuk Bagian 2 dan 3. Waktu terus berjalan walaupun halaman ditutup.</p>
+        <p class="m-0 mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800">Pastikan perangkat, jaringan internet, dan alat yang Anda gunakan sudah dalam kondisi siap sebelum memulai (baterai cukup, sinyal stabil).</p>
         <form method="POST" action="{{ route('dokter.tes.mulai', $param) }}" class="m-0 flex justify-end gap-2">
           @csrf
           <button type="button" @click="tanya = false" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Nanti</button>
