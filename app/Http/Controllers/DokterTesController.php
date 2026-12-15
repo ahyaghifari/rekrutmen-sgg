@@ -95,6 +95,7 @@ class DokterTesController extends Controller
         $app = $this->lamaran();
         $this->tes->selesaikan($app);
 
-        return $this->keRiwayat($app, 'Tes berhasil dikirim. Terima kasih.');
+        // Riwayat menampilkan modal "jawaban diterima" (dikirim sendiri maupun karena waktu habis).
+        return redirect()->route('dokter.riwayat', ['lamaran' => $app->id])->with('tes_terkirim', true);
     }
 }

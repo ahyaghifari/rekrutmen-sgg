@@ -208,6 +208,10 @@ class DokterTesTest extends TestCase
         $this->post(route('dokter.tes.mulai', ['lamaran' => $baru->id]));
         $salinan = QuizAttempt::with('answers')->where('doctor_application_id', $baru->id)->get()->flatMap->answers;
         $this->assertCount(31, $salinan); // 30 soal Bagian 2 + satu pilihan DISC
+
+        // Sesudah dikirim, riwayat menampilkan tanda terima.
+        $this->post(route('dokter.tes.selesai', ['lamaran' => $baru->id]))->assertSessionHas('tes_terkirim', true);
+        $this->get(route('dokter.riwayat', ['lamaran' => $baru->id]))->assertSee('Jawaban Anda sudah diterima');
     }
 
     public function test_tes_hanya_untuk_tahap_ditinjau_dan_milik_sendiri(): void
