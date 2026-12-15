@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * Definisi form lamaran dokter, dipakai view (render) dan controller (validasi).
  * Fase rekrutmen dari knowledge/data-dokter.md. SIP & credentialing sengaja tidak ada: pasca-rekrutmen.
- * Berkas bertanda req wajib saat kirim; sisanya opsional dan bisa dilengkapi kemudian dari halaman riwayat.
+ * Saat melamar bagian Dokumen hanya CV & surat lamaran. KTP, ijazah, dst. (setelahDitinjau) diunggah dari halaman
+ * riwayat sesudah lamaran ditinjau HR.
  */
 class DokterForm
 {
@@ -53,10 +54,23 @@ class DokterForm
                 $f('no_hp', 'No. HP / WhatsApp', 'tel'), $f('email', 'Email', 'email'),
             ]],
             ['Dokumen', 'fa-folder-open', [
-                $f('d_cv', 'CV', 'file'), $f('d_ktp', 'KTP', 'file'),
-                $f('d_ijazah_dokter', 'Ijazah dokter', 'file'), $f('d_ijazah_spesialis', 'Ijazah spesialis', 'file', false), $f('d_ijazah_subspesialis', 'Ijazah subspesialis', 'file', false),
-                $f('d_transkrip', 'Transkrip', 'file', false), $f('d_kompetensi', 'Sertifikat kompetensi', 'file', false),
+                $f('d_cv', 'CV', 'file'), $f('d_lamaran', 'Surat lamaran', 'file'),
             ]],
+        ];
+    }
+
+    /**
+     * Berkas yang TIDAK diminta saat melamar. Diunggah dari halaman riwayat setelah lamaran ditinjau HR
+     * (DoctorApplication::sudahDitinjau). Tanda req di sini hanya penanda wajib di daftar berkas.
+     */
+    public static function setelahDitinjau(): array
+    {
+        $f = [self::class, 'f'];
+
+        return [
+            $f('d_ktp', 'KTP', 'file'), $f('d_ijazah_dokter', 'Ijazah dokter', 'file'),
+            $f('d_ijazah_spesialis', 'Ijazah spesialis', 'file', false), $f('d_ijazah_subspesialis', 'Ijazah subspesialis', 'file', false),
+            $f('d_transkrip', 'Transkrip', 'file', false), $f('d_kompetensi', 'Sertifikat kompetensi', 'file', false),
         ];
     }
 
@@ -84,11 +98,11 @@ class DokterForm
         ];
     }
 
-    /** Key berkas yang wajib saat kirim (pas_foto selalu). */
+    /** Key berkas bertanda wajib (pas_foto selalu), termasuk yang baru diunggah setelah ditinjau. */
     public static function requiredDocuments(): array
     {
         $req = ['pas_foto'];
-        foreach (self::sections() as [, , $fields]) {
+        foreach ([...array_column(self::sections(), 2), self::setelahDitinjau()] as $fields) {
             foreach ($fields as $fl) {
                 if ($fl['type'] === 'file' && $fl['req']) {
                     $req[] = $fl['name'];
@@ -100,13 +114,16 @@ class DokterForm
     }
 
     /**
-     * Semua berkas yang bisa dikumpulkan: [key => label]. pas_foto wajib saat kirim, sisanya opsional.
-     * $lulusKredensial = true menambahkan berkas rekening & pajak.
+     * Berkas yang bisa dikumpulkan: [key => label]. Tanpa argumen = berkas saat melamar.
+     * $ditinjau menambahkan KTP, ijazah, dst.; $lulusKredensial menambahkan berkas rekening & pajak.
      */
-    public static function documents(bool $lulusKredensial = false): array
+    public static function documents(bool $lulusKredensial = false, bool $ditinjau = false): array
     {
         $docs = ['pas_foto' => 'Pas foto'];
         $groups = array_column(self::sections(), 2);
+        if ($ditinjau) {
+            $groups[] = self::setelahDitinjau();
+        }
         if ($lulusKredensial) {
             $groups[] = self::setelahKredensial();
         }

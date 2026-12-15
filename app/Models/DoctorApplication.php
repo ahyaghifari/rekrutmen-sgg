@@ -78,6 +78,12 @@ class DoctorApplication extends Model
         return self::STATUS[$this->status] ?? ucfirst($this->status);
     }
 
+    /** Sudah ditinjau HR (status diubah HRIS): KTP, ijazah, dan berkas lanjutan lain bisa diunggah. */
+    public function sudahDitinjau(): bool
+    {
+        return $this->status !== 'baru';
+    }
+
     /** Sudah lulus kredensial (status diubah HRIS): rekening & NPWP mulai ditampilkan. */
     public function lulusKredensial(): bool
     {

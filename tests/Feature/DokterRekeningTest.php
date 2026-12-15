@@ -55,6 +55,27 @@ class DokterRekeningTest extends TestCase
         (require database_path('migrations/2026_11_30_100000_create_doctor_application_rkk_tables.php'))->up();
     }
 
+    public function test_ktp_dan_ijazah_baru_bisa_diunggah_setelah_ditinjau(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->assertSame(['pas_foto', 'str_file', 'strkt_file', 'd_cv', 'd_lamaran'], array_keys(DokterForm::documents()));
+
+        $user = User::factory()->create(['account_type' => 'dokter']);
+        $app = DoctorApplication::create([
+            'user_id' => $user->id, 'jenis' => 'umum', 'company_id' => Company::forceCreate(['name' => 'RS Uji'])->id, 'status' => 'baru', 'data' => [],
+        ]);
+        $berkas = fn () => ['berkas' => UploadedFile::fake()->create('ktp.pdf', 10, 'application/pdf')];
+
+        $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('setelah lamaran Anda ditinjau')->assertDontSee('Ijazah dokter');
+        $this->actingAs($user)->post(route('dokter.dokumen', 'd_ktp'), $berkas())->assertNotFound();
+
+        $app->update(['status' => 'ditinjau']);
+
+        $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('Ijazah dokter');
+        $this->actingAs($user)->post(route('dokter.dokumen', 'd_ktp'), $berkas())->assertSessionHasNoErrors();
+        $this->assertSame('ktp.pdf', $app->fresh()->files['d_ktp']['name']);
+    }
+
     public function test_rekening_dan_npwp_baru_bisa_diisi_setelah_lulus_kredensial(): void
     {
         $this->assertArrayNotHasKey('d_npwp', DokterForm::documents());
