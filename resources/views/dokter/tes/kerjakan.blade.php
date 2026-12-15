@@ -52,7 +52,7 @@
             })().finally(() => this.proses = null);
             return this.proses;
         },
-        {{-- DISC: satu pernyataan tidak boleh sekaligus P dan K. --}}
+        {{-- DISC: satu pernyataan tidak boleh sekaligus P dan K; pilihan di kolom lawan dilepas (sama seperti formulir aslinya). --}}
         disc(id, lawan) {
             if (this.jawaban[lawan] === this.jawaban[id]) { this.jawaban[lawan] = ''; }
             this.simpan(id);
@@ -140,19 +140,23 @@
     </div>
 
     <div x-show="tab === 'disc'" x-cloak>
-      <p class="mt-0 mb-4 text-sm text-slate-600">{{ $disc->instructions }}</p>
-      <div class="grid gap-3 md:grid-cols-2">
+      {{-- Dua pilihan ditonjolkan berwarna supaya tidak tertukar; teksnya tetap dari instruksi kuis (di-escape dulu). --}}
+      <p class="mt-0 mb-4 text-base leading-loose text-slate-700">{!! strtr(e($disc->instructions), [
+          'PALING TIDAK (K)' => '<strong class="whitespace-nowrap rounded-lg bg-teal-600 px-2.5 py-1 font-extrabold text-white">PALING TIDAK (K)</strong>',
+          'PALING (P)' => '<strong class="whitespace-nowrap rounded-lg bg-amber-600 px-2.5 py-1 font-extrabold text-white">PALING (P)</strong>',
+      ]) !!}</p>
+      <div class="mx-auto max-w-[720px] space-y-3">
         @foreach ($nomor as $i => $pasang)
           @php [$p, $k] = [$pasang->values()[0], $pasang->values()[1]]; @endphp
           <div class="rounded-2xl border border-teal-100 bg-white p-4">
-            <div class="grid grid-cols-[1fr_40px_40px] items-center gap-y-2 text-sm">
+            <div class="grid grid-cols-[1fr_40px_40px] items-center gap-x-1 gap-y-2 text-sm">
               <div class="font-extrabold text-teal-800">{{ $i + 1 }}</div>
-              <div class="text-center text-xs font-extrabold text-slate-500">P</div>
-              <div class="text-center text-xs font-extrabold text-slate-500">K</div>
+              <div class="rounded-lg bg-amber-600 py-1 text-center text-sm font-extrabold text-white">P</div>
+              <div class="rounded-lg bg-teal-600 py-1 text-center text-sm font-extrabold text-white">K</div>
               @foreach ($p->options as $opsi)
                 <div>{{ $opsi }}</div>
-                <label class="flex justify-center py-1 cursor-pointer"><input type="radio" name="s{{ $p->id }}" value="{{ $opsi }}" x-model="jawaban['{{ $p->id }}']" @change="disc('{{ $p->id }}', '{{ $k->id }}')" aria-label="P: {{ $opsi }}" class="h-5 w-5 text-teal-600" /></label>
-                <label class="flex justify-center py-1 cursor-pointer"><input type="radio" name="s{{ $k->id }}" value="{{ $opsi }}" x-model="jawaban['{{ $k->id }}']" @change="disc('{{ $k->id }}', '{{ $p->id }}')" aria-label="K: {{ $opsi }}" class="h-5 w-5 text-teal-600" /></label>
+                <label class="flex justify-center rounded-lg bg-amber-100 py-1 cursor-pointer"><input type="radio" name="s{{ $p->id }}" value="{{ $opsi }}" x-model="jawaban['{{ $p->id }}']" @change="disc('{{ $p->id }}', '{{ $k->id }}')" aria-label="P: {{ $opsi }}" class="h-5 w-5 text-amber-600 focus:ring-amber-600" /></label>
+                <label class="flex justify-center rounded-lg bg-teal-100 py-1 cursor-pointer"><input type="radio" name="s{{ $k->id }}" value="{{ $opsi }}" x-model="jawaban['{{ $k->id }}']" @change="disc('{{ $k->id }}', '{{ $p->id }}')" aria-label="K: {{ $opsi }}" class="h-5 w-5 text-teal-600" /></label>
               @endforeach
             </div>
           </div>
