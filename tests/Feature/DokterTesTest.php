@@ -100,7 +100,7 @@ class DokterTesTest extends TestCase
         (new DokterUmumQuizSeeder)->run();
     }
 
-    private function lamaran(User $user, string $status = 'ditinjau'): DoctorApplication
+    private function lamaran(User $user, string $status = 'tes'): DoctorApplication
     {
         $company = Company::first() ?? Company::forceCreate(['name' => 'RS Uji']);
 
@@ -214,14 +214,16 @@ class DokterTesTest extends TestCase
         $this->get(route('dokter.riwayat', ['lamaran' => $baru->id]))->assertSee('Jawaban Anda sudah diterima');
     }
 
-    public function test_tes_hanya_untuk_tahap_ditinjau_dan_milik_sendiri(): void
+    public function test_tes_hanya_untuk_tahap_tes_dan_milik_sendiri(): void
     {
         $user = User::factory()->create(['account_type' => 'dokter', 'email_verified_at' => now()]);
         $baru = $this->lamaran($user, 'baru');
+        $ditinjau = $this->lamaran($user, 'ditinjau');
         $orangLain = $this->lamaran(User::factory()->create(['email_verified_at' => now()]));
         $this->actingAs($user);
 
         $this->get(route('dokter.tes', ['lamaran' => $baru->id]))->assertForbidden();
+        $this->get(route('dokter.tes', ['lamaran' => $ditinjau->id]))->assertForbidden(); // baru ditinjau, belum dibuka tesnya
         $this->get(route('dokter.tes', ['lamaran' => $orangLain->id]))->assertNotFound();
     }
 }

@@ -52,8 +52,8 @@
       <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ $errors->first() }}</div>
     @endif
 
-    {{-- Tes dikerjakan: di paling atas. Setelah tahap ditinjau lewat, kartunya turun ke atas bagian Wawancara. --}}
-    @php $tesDiAtas = in_array($application->status, ['baru', 'ditinjau'], true); @endphp
+    {{-- Tes dikerjakan: di paling atas. Setelah tahap Tes lewat, kartunya turun ke atas bagian Wawancara. --}}
+    @php $tesDiAtas = in_array($application->status, ['baru', 'ditinjau', 'tes'], true); @endphp
     @if ($tes && $tesDiAtas)
       @include('dokter.tes.kartu')
     @endif

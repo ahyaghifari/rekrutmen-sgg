@@ -26,10 +26,10 @@ class DokterTesService
         return isset($kuis['bidang'], $kuis['disc']) ? collect([$kuis['bidang'], $kuis['disc']]) : collect();
     }
 
-    /** Tes hanya untuk dokter umum yang lamarannya sedang ditinjau. */
+    /** Tes hanya untuk dokter umum yang lamarannya di tahap Tes (dibuka HR setelah lamaran ditinjau). */
     public function boleh(DoctorApplication $app): bool
     {
-        return $app->jenis === 'umum' && $app->status === 'ditinjau' && $this->kuis()->isNotEmpty();
+        return $app->jenis === 'umum' && $app->status === 'tes' && $this->kuis()->isNotEmpty();
     }
 
     /** Sedang dikerjakan: sudah mulai, belum dikirim, waktu belum habis. */

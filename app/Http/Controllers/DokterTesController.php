@@ -15,7 +15,7 @@ class DokterTesController extends Controller
 {
     public function __construct(private DokterTesService $tes) {}
 
-    /** Lamaran milik akun yang sedang boleh mengerjakan tes (status Ditinjau); selain itu 403. */
+    /** Lamaran milik akun yang sedang boleh mengerjakan tes (status Tes); selain itu 403. */
     private function lamaran(): DoctorApplication
     {
         $app = DoctorApplication::milik(auth()->id(), request()->query('lamaran'));
