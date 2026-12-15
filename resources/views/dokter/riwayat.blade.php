@@ -179,8 +179,8 @@
       @include('dokter.tes.kartu')
     @endif
 
-    {{-- Jadwal wawancara: hanya selama tahap Wawancara. Jadwal diisi HRIS; hasil & catatan penilaian tidak ditampilkan ke pelamar. --}}
-    @if ($application->status === 'wawancara')
+    {{-- Jadwal wawancara: selama tahap Wawancara dan Tinjau Wawancara. Jadwal diisi HRIS; hasil & catatan penilaian tidak ditampilkan ke pelamar. --}}
+    @if (in_array($application->status, ['wawancara', 'tinjau_wawancara'], true))
       <section class="rounded-2xl bg-white border border-teal-100 p-8">
         <h2 class="m-0 mb-5 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-comments mr-2" aria-hidden="true"></i>Wawancara</h2>
         @if ($application->wawancara_tanggal)
@@ -199,6 +199,13 @@
         @else
           <p class="m-0 rounded-xl bg-teal-50 p-4 text-sm font-semibold text-teal-800">Jadwal wawancara akan segera diinformasikan.</p>
         @endif
+        {{-- Status Tinjau Wawancara (diatur HRIS): hasil dan penilaian wawancara tidak ditampilkan ke pelamar. --}}
+        @php $sudahWawancara = $application->status === 'tinjau_wawancara'; @endphp
+        <p class="m-0 mt-4 rounded-xl p-4 text-sm font-semibold {{ $sudahWawancara ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-600' }}">
+          <i class="fa-solid {{ $sudahWawancara ? 'fa-hourglass-half' : 'fa-clock' }} mr-2" aria-hidden="true"></i>{{ $sudahWawancara
+            ? 'Wawancara Anda sudah selesai. Hasilnya sedang ditinjau rumah sakit; kami akan menginformasikan kabar selanjutnya.'
+            : 'Menunggu pelaksanaan wawancara.' }}
+        </p>
       </section>
     @endif
 

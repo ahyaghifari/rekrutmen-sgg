@@ -20,7 +20,7 @@
   </ul>
 
   @if ($selesai)
-    <p class="m-0 rounded-xl bg-teal-50 p-4 text-sm font-semibold text-teal-800">Tes sudah dikirim pada {{ $application->tes_selesai_at->translatedFormat('d F Y, H:i') }}. Hasilnya akan ditinjau oleh rumah sakit.</p>
+    <p class="m-0 rounded-xl bg-teal-50 p-4 text-sm font-semibold text-teal-800">Tes sudah kami terima pada {{ $application->tes_selesai_at->translatedFormat('d F Y, H:i') }}.{{ $application->status === 'tinjau_tes' ? ' Hasilnya sedang ditinjau rumah sakit; kami akan menginformasikan kabar selanjutnya.' : '' }}</p>
   @elseif (! $tes['boleh'])
     <p class="m-0 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Tes tidak bisa dikerjakan pada tahap ini.</p>
   @elseif ($tes['berjalan'])

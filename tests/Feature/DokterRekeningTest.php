@@ -55,6 +55,10 @@ class DokterRekeningTest extends TestCase
             $t->string('wawancara_tempat')->nullable();
             $t->date('tmt')->nullable();
             $t->timestamp('selesai_at')->nullable();
+            $t->json('seleksi')->nullable();
+            foreach (['tes_mulai_at', 'tes_deadline_at', 'tes_selesai_at'] as $kolom) {
+                $t->timestamp($kolom)->nullable();
+            }
             $t->timestamps();
         });
         // Riwayat lamaran membaca tabel RKK.
@@ -143,5 +147,24 @@ class DokterRekeningTest extends TestCase
 
         $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('Tidak Dilanjutkan')->assertDontSee('setelah Anda dinyatakan lulus kredensial');
         $this->actingAs($user)->post(route('dokter.dokumen', 'd_cv'))->assertForbidden();
+    }
+
+    public function test_penanda_wawancara_dan_tes_mengikuti_status_tinjau(): void
+    {
+        $user = User::factory()->create(['account_type' => 'dokter']);
+        $app = DoctorApplication::create([
+            'user_id' => $user->id, 'jenis' => 'umum', 'company_id' => Company::forceCreate(['name' => 'RS Uji'])->id,
+            'status' => 'wawancara', 'data' => [],
+        ]);
+        $app->forceFill(['tes_mulai_at' => now()->subHour(), 'tes_deadline_at' => now()->subMinutes(30), 'tes_selesai_at' => now()->subMinutes(35)])->save(); // kolom tes diisi lewat service, tidak mass-assignable
+        $lihat = fn () => $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk();
+
+        $lihat()->assertSee('Menunggu pelaksanaan wawancara')->assertDontSee('sedang ditinjau rumah sakit');
+
+        $app->update(['status' => 'tinjau_wawancara']);
+        $lihat()->assertSee('Wawancara Anda sudah selesai')->assertSee('sedang ditinjau rumah sakit')->assertSee('Hasil Wawancara Ditinjau');
+
+        $app->update(['status' => 'tinjau_tes']);
+        $lihat()->assertSee('Hasilnya sedang ditinjau rumah sakit')->assertDontSee('Menunggu pelaksanaan wawancara');
     }
 }
