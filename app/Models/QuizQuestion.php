@@ -10,7 +10,7 @@ class QuizQuestion extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['quiz_id', 'quiz_section_id', 'question', 'image_path', 'options', 'option_images', 'correct_option', 'max_select', 'points', 'sort_order'];
+    protected $fillable = ['quiz_id', 'quiz_section_id', 'question', 'image_path', 'options', 'option_images', 'correct_option', 'max_select', 'points', 'sort_order', 'pembahasan'];
 
     protected $casts = [
         'options' => 'array',

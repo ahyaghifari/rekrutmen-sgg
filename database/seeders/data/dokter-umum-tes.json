@@ -1,0 +1,528 @@
+{
+ "kompetensi": [
+  {
+   "name": "I. Kegawatdaruratan dan triase",
+   "bobot": 25,
+   "questions": [
+    {
+     "question": "Pada kecelakaan dengan banyak korban, Anda melakukan triase START. Korban dewasa tidak bisa berjalan dan bernapas spontan 34 kali/menit. Kategori korban ini adalah:",
+     "options": [
+      "Kuning, karena masih bernapas spontan tanpa bantuan.",
+      "Merah, karena frekuensi napas melebihi 30 kali/menit.",
+      "Kuning, setelah capillary refill dinilai normal.",
+      "Merah, hanya bila nadi radial tidak teraba.",
+      "Hijau, sampai dinilai ulang di area pengumpulan korban."
+     ],
+     "correct_option": "Merah, karena frekuensi napas melebihi 30 kali/menit.",
+     "pembahasan": "Napas >30 kali/menit langsung merah; perfusi tidak perlu dinilai lagi (pengecoh D)."
+    },
+    {
+     "question": "Korban lain tidak bisa berjalan, napas 22 kali/menit, nadi radial teraba, dan mampu mengikuti perintah sederhana. Kategori korban ini adalah:",
+     "options": [
+      "Merah, karena tidak dapat berjalan sendiri.",
+      "Hijau, karena napas, perfusi, dan status mental baik.",
+      "Merah, bila ditemukan perdarahan aktif dari ekstremitas.",
+      "Kuning, karena tidak dapat berjalan meski napas, perfusi, dan status mental baik.",
+      "Hijau, setelah dipindahkan ke area korban ringan."
+     ],
+     "correct_option": "Kuning, karena tidak dapat berjalan meski napas, perfusi, dan status mental baik.",
+     "pembahasan": "Hijau hanya untuk korban yang bisa berjalan; sisanya dengan napas, perfusi, dan mental baik adalah kuning."
+    },
+    {
+     "question": "Pasien henti jantung, RJP sudah berjalan, dan monitor menunjukkan fibrilasi ventrikel. Tindakan berikutnya yang paling tepat adalah:",
+     "options": [
+      "Lanjutkan RJP 2 menit penuh, lalu cek ritme ulang sebelum memutuskan shock.",
+      "Amiodaron 300 mg IV bolus, lalu defibrilasi bila ritme tetap VF.",
+      "Epinefrin 1 mg IV dulu agar VF lebih mudah dikonversi.",
+      "Kardioversi tersinkronisasi 200 J.",
+      "Defibrilasi segera, lalu langsung lanjutkan RJP 2 menit tanpa cek nadi."
+     ],
+     "correct_option": "Defibrilasi segera, lalu langsung lanjutkan RJP 2 menit tanpa cek nadi.",
+     "pembahasan": "VF adalah ritme yang di-shock sesegera mungkin; RJP dilanjutkan segera setelah shock."
+    },
+    {
+     "question": "Pada henti jantung dengan ritme asistol, tata laksana obat yang paling tepat adalah:",
+     "options": [
+      "Atropin 1 mg IV, diulang tiap 3–5 menit hingga 3 mg.",
+      "Defibrilasi 360 J, karena asistol bisa merupakan VF halus.",
+      "Epinefrin 1 mg IV sesegera mungkin, diulang tiap 3–5 menit.",
+      "Epinefrin 1 mg IV setelah 2 siklus RJP, diulang tiap 10 menit.",
+      "Amiodaron 300 mg IV, lalu epinefrin bila tidak berespons."
+     ],
+     "correct_option": "Epinefrin 1 mg IV sesegera mungkin, diulang tiap 3–5 menit.",
+     "pembahasan": "Pada ritme non-shockable, epinefrin diberikan sesegera mungkin; atropin tidak lagi dianjurkan untuk asistol."
+    },
+    {
+     "question": "Perempuan 30 tahun sesak, mengi, urtikaria luas, dan tekanan darah 80/50 mmHg 5 menit setelah suntikan antibiotik. Tata laksana pertama yang paling tepat adalah:",
+     "options": [
+      "Epinefrin 0,5 mg (1 mg/mL) intramuskular di paha anterolateral, dapat diulang tiap 5–15 menit.",
+      "Difenhidramin 10 mg IV dan deksametason 10 mg IV, lalu observasi ketat.",
+      "Epinefrin 0,5 mg (1 mg/mL) IV bolus karena pasien sudah hipotensi.",
+      "Epinefrin 0,3 mg subkutan di lengan atas.",
+      "Bolus NaCl 0,9% 1 L dulu; epinefrin bila tidak membaik."
+     ],
+     "correct_option": "Epinefrin 0,5 mg (1 mg/mL) intramuskular di paha anterolateral, dapat diulang tiap 5–15 menit.",
+     "pembahasan": "Epinefrin IM adalah lini pertama. Bolus IV sediaan 1 mg/mL berisiko aritmia; rute subkutan absorpsinya lambat."
+    },
+    {
+     "question": "Pasien bradikardia 38 kali/menit dengan hipotensi dan pusing hebat. Tata laksana lini pertama yang paling tepat adalah:",
+     "options": [
+      "Atropin 0,5 mg IV, diulang tiap 3–5 menit hingga maksimal 3 mg.",
+      "Dopamin 20 mcg/kgBB/menit sebagai lini pertama.",
+      "Pacu jantung transkutan langsung; atropin tidak dianjurkan.",
+      "Atropin 1 mg IV, diulang tiap 3–5 menit hingga maksimal 3 mg.",
+      "Epinefrin 1 mg IV bolus."
+     ],
+     "correct_option": "Atropin 1 mg IV, diulang tiap 3–5 menit hingga maksimal 3 mg.",
+     "pembahasan": "Pedoman ACLS AHA 2020 menaikkan dosis atropin menjadi 1 mg; 0,5 mg adalah dosis pedoman lama."
+    },
+    {
+     "question": "Pasien cedera kepala dengan GCS 7, napas mengorok, dan muntah. Tata laksana jalan napas yang paling tepat adalah:",
+     "options": [
+      "Head tilt–chin lift dan pasang OPA, lalu observasi GCS tiap 15 menit.",
+      "Posisi miring stabil agar muntahan keluar, ditambah oksigen sungkup.",
+      "Intubasi (jalan napas definitif) dengan stabilisasi servikal in-line.",
+      "Pasang NPA dan oksigen NRM 15 L/menit.",
+      "Tunda manipulasi jalan napas sampai CT servikal menyingkirkan fraktur."
+     ],
+     "correct_option": "Intubasi (jalan napas definitif) dengan stabilisasi servikal in-line.",
+     "pembahasan": "GCS ≤8 indikasi jalan napas definitif. Head tilt dan posisi miring tidak aman pada trauma; NPA berisiko bila ada fraktur basis kranii."
+    }
+   ]
+  },
+  {
+   "name": "II. Kegawatan penyakit dalam",
+   "bobot": 20,
+   "questions": [
+    {
+     "question": "Pasien ketoasidosis diabetik dengan kalium 3,0 mEq/L. Setelah resusitasi cairan dimulai, langkah yang paling tepat terkait insulin adalah:",
+     "options": [
+      "Mulai insulin drip 0,1 U/kgBB/jam bersamaan dengan koreksi kalium.",
+      "Bolus insulin 0,1 U/kgBB IV; kalium baru dikoreksi bila <2,5 mEq/L.",
+      "Berikan natrium bikarbonat agar kalium kembali masuk ke sel.",
+      "Mulai insulin subkutan karena efeknya terhadap kalium lebih ringan.",
+      "Tunda insulin, berikan kalium IV sampai kalium ≥3,3 mEq/L."
+     ],
+     "correct_option": "Tunda insulin, berikan kalium IV sampai kalium ≥3,3 mEq/L.",
+     "pembahasan": "Insulin menurunkan kalium serum; bila kalium <3,3 mEq/L, insulin ditunda sampai kalium dikoreksi."
+    },
+    {
+     "question": "Laki-laki 58 tahun nyeri dada, EKG menunjukkan elevasi ST di II, III, aVF, dan tekanan darah 85/60 mmHg. Apa terapi yang paling tepat?",
+     "options": [
+      "Aspirin dan nitrat sublingual untuk nyeri, morfin bila nyeri menetap, lalu rujuk PCI.",
+      "Aspirin dan clopidogrel dosis muat, ditambah nitrat drip dosis rendah untuk nyeri.",
+      "Aspirin dan clopidogrel dosis muat, bolus kristaloid hati-hati, hindari nitrat, segera reperfusi.",
+      "Furosemid IV untuk menurunkan beban jantung, lalu dobutamin.",
+      "Dopamin dosis tinggi; cairan dihindari karena risiko edema paru."
+     ],
+     "correct_option": "Aspirin dan clopidogrel dosis muat, bolus kristaloid hati-hati, hindari nitrat, segera reperfusi.",
+     "pembahasan": "Curiga infark ventrikel kanan yang bergantung pada preload; nitrat, morfin, dan diuretik memperberat hipotensi. Pastikan juga EKG V4R."
+    },
+    {
+     "question": "Perempuan 65 tahun dengan riwayat gagal jantung datang sesak berat, ronki basah di kedua paru, SpO2 86%, tekanan darah 170/100 mmHg. Tata laksana awal yang paling tepat adalah:",
+     "options": [
+      "Posisi berbaring datar, oksigen, dan bolus NaCl 250 mL untuk menjaga perfusi ginjal.",
+      "Posisi duduk, oksigen/NIV, furosemid IV, dan nitrat bila tekanan darah memadai.",
+      "Morfin IV dosis tinggi sebagai terapi utama untuk mengurangi sesak.",
+      "Furosemid oral dosis ganda, lalu observasi respons diuresis.",
+      "Digoksin IV loading sebagai lini pertama; diuretik bila tidak membaik."
+     ],
+     "correct_option": "Posisi duduk, oksigen/NIV, furosemid IV, dan nitrat bila tekanan darah memadai.",
+     "pembahasan": "Edema paru akut kardiogenik dengan tekanan darah tinggi: duduk, oksigen/NIV, diuretik IV, dan vasodilator."
+    },
+    {
+     "question": "Pasien asma tidak mampu berbicara satu kalimat, napas 32 kali/menit, SpO2 89%. Tata laksana awal yang paling tepat adalah:",
+     "options": [
+      "Oksigen, nebulisasi salbutamol + ipratropium berulang, dan kortikosteroid sistemik.",
+      "Aminofilin bolus IV sebagai lini pertama karena nebulisasi lambat bekerja.",
+      "Nebulisasi salbutamol saja; steroid sistemik bila tidak membaik setelah 24 jam.",
+      "Oksigen aliran tinggi dan sedasi ringan agar pasien lebih tenang.",
+      "Kortikosteroid inhalasi dosis tinggi dan antibiotik empiris."
+     ],
+     "correct_option": "Oksigen, nebulisasi salbutamol + ipratropium berulang, dan kortikosteroid sistemik.",
+     "pembahasan": "Steroid sistemik diberikan sejak awal pada eksaserbasi berat; sedasi berbahaya karena menekan napas."
+    },
+    {
+     "question": "Laki-laki 62 tahun datang 2 jam setelah tiba-tiba lemah separuh tubuh kanan dan bicara pelo. Langkah penunjang pertama yang paling tepat adalah:",
+     "options": [
+      "MRI kepala dengan kontras untuk melihat luas area iskemik.",
+      "CT scan kepala dengan kontras.",
+      "Turunkan tekanan darah hingga <140/90 mmHg dulu, CT setelah stabil.",
+      "CT scan kepala tanpa kontras segera.",
+      "Lumbal pungsi untuk menyingkirkan perdarahan subaraknoid."
+     ],
+     "correct_option": "CT scan kepala tanpa kontras segera.",
+     "pembahasan": "CT non-kontras segera menyingkirkan perdarahan sebelum trombolisis; tekanan darah tidak diturunkan agresif lebih dulu."
+    },
+    {
+     "question": "Pasien pengguna insulin ditemukan tidak sadar, GDS 38 mg/dL, akses IV sudah terpasang. Tata laksana yang paling tepat adalah:",
+     "options": [
+      "Bolus dekstrosa 40% IV satu kali; boleh pulang setelah sadar dan GDS normal.",
+      "Glukagon IM sebagai pilihan pertama meski akses IV sudah ada.",
+      "Bolus dekstrosa 40% IV, lanjut infus dekstrosa 10%, dan pantau GDS berkala.",
+      "Bolus dekstrosa 5% 500 mL secepatnya.",
+      "Larutan gula per oral pelan-pelan dengan posisi kepala miring."
+     ],
+     "correct_option": "Bolus dekstrosa 40% IV, lanjut infus dekstrosa 10%, dan pantau GDS berkala.",
+     "pembahasan": "Hipoglikemia akibat insulin bisa berulang, sehingga butuh infus rumatan dan pemantauan GDS; pasien tidak sadar tidak boleh diberi apa pun per oral."
+    }
+   ]
+  },
+  {
+   "name": "III. Kegawatan bedah dan trauma",
+   "bobot": 15,
+   "questions": [
+    {
+     "question": "Korban trauma dada sesak berat, trakea bergeser ke kiri, suara napas kanan hilang, hipersonor di dada kanan, vena leher distensi, tekanan darah 70/40 mmHg. Tindakan yang paling tepat adalah:",
+     "options": [
+      "Foto toraks portabel segera untuk memastikan sebelum tindakan invasif.",
+      "Dekompresi jarum di hemitoraks kiri, sisi tempat trakea bergeser.",
+      "Perikardiosintesis karena ada distensi vena leher dan hipotensi.",
+      "Intubasi dan ventilasi tekanan positif, lalu evaluasi ulang.",
+      "Dekompresi jarum segera di hemitoraks kanan, lalu pasang chest tube."
+     ],
+     "correct_option": "Dekompresi jarum segera di hemitoraks kanan, lalu pasang chest tube.",
+     "pembahasan": "Tension pneumothorax kanan (trakea terdorong menjauhi sisi sakit); diagnosis klinis, dekompresi tanpa menunggu foto."
+    },
+    {
+     "question": "Korban terlindas dengan fraktur pelvis, nadi 130 kali/menit, tekanan darah 85/60 mmHg, akral dingin, gelisah. Resusitasi awal yang paling tepat adalah:",
+     "options": [
+      "Kristaloid hangat 1 L, bebat pelvis, nilai respons, dan siapkan transfusi darah lebih awal.",
+      "Kristaloid 2–3 L cepat hingga tekanan darah normal; transfusi bila tidak berespons.",
+      "Norepinefrin segera untuk mempertahankan MAP ≥65 mmHg.",
+      "Koloid 1 L, lalu tunggu hasil Hb untuk memutuskan transfusi.",
+      "Foto pelvis dan pasang kateter urin dulu sebelum resusitasi cairan."
+     ],
+     "correct_option": "Kristaloid hangat 1 L, bebat pelvis, nilai respons, dan siapkan transfusi darah lebih awal.",
+     "pembahasan": "ATLS terkini membatasi kristaloid awal 1 L dan mendahulukan darah; kateter urin dihindari sebelum cedera uretra disingkirkan."
+    },
+    {
+     "question": "Pasien cedera kepala membuka mata hanya dengan rangsang nyeri, hanya mengerang tanpa kata, dan menunjukkan fleksi abnormal (dekortikasi) saat dirangsang nyeri. Nilai GCS-nya adalah:",
+     "options": [
+      "8 (E2 V2 M4)",
+      "7 (E2 V2 M3)",
+      "6 (E1 V2 M3)",
+      "8 (E2 V3 M3)",
+      "6 (E2 V2 M2)"
+     ],
+     "correct_option": "7 (E2 V2 M3)",
+     "pembahasan": "Fleksi abnormal (dekortikasi) = M3; menarik/fleksi normal = M4; ekstensi = M2."
+    },
+    {
+     "question": "Pasien fraktur tibia yang sudah digips mengeluh nyeri makin hebat, tidak membaik dengan analgetik, dan bertambah saat jari kaki digerakkan pasif. Tindakan yang paling tepat adalah:",
+     "options": [
+      "Naikkan dosis analgetik dan elevasi tungkai setinggi mungkin, evaluasi esok hari.",
+      "Foto rontgen ulang untuk mencari pergeseran fragmen, lalu tambah analgetik.",
+      "Kompres dingin dan elevasi tinggi; konsul bila nadi distal menghilang.",
+      "Belah atau lepas gips, posisikan tungkai setinggi jantung, dan konsul ortopedi segera untuk fasiotomi.",
+      "Pasang gips ulang lebih rapat agar fragmen stabil dan nyeri berkurang."
+     ],
+     "correct_option": "Belah atau lepas gips, posisikan tungkai setinggi jantung, dan konsul ortopedi segera untuk fasiotomi.",
+     "pembahasan": "Sindrom kompartemen: elevasi tinggi justru menurunkan perfusi; hilangnya nadi distal adalah tanda lambat."
+    }
+   ]
+  },
+  {
+   "name": "IV. Kegawatan obstetri dan pediatri",
+   "bobot": 10,
+   "questions": [
+    {
+     "question": "Ibu P3 perdarahan sekitar 800 mL 30 menit setelah melahirkan normal. Plasenta lahir lengkap, uterus teraba lembek, tidak ada robekan jalan lahir. Langkah pertama yang paling tepat adalah:",
+     "options": [
+      "Misoprostol rektal sebagai pilihan pertama; oksitosin bila tidak membaik.",
+      "Asam traneksamat saja; oksitosin bila perdarahan melebihi 1.000 mL.",
+      "Kompresi bimanual interna langsung tanpa uterotonika.",
+      "Rujuk segera tanpa tindakan agar tidak terlambat.",
+      "Masase uterus dan oksitosin, sambil resusitasi cairan."
+     ],
+     "correct_option": "Masase uterus dan oksitosin, sambil resusitasi cairan.",
+     "pembahasan": "Atonia uteri: masase dan oksitosin adalah lini pertama; misoprostol dan asam traneksamat adalah terapi tambahan."
+    },
+    {
+     "question": "Ibu hamil 36 minggu dengan tekanan darah 170/110 mmHg dan proteinuria mengalami kejang tonik-klonik. Pernyataan yang paling tepat adalah:",
+     "options": [
+      "MgSO4 adalah obat pilihan; antidot intoksikasinya natrium bikarbonat.",
+      "MgSO4 adalah obat pilihan; antidot intoksikasinya kalsium glukonas 10%.",
+      "Diazepam IV adalah lini pertama; MgSO4 bila kejang berulang.",
+      "Fenitoin IV dosis muat adalah pilihan utama dan tidak memerlukan antidot.",
+      "Nifedipin oral cukup; kejang berhenti bila tekanan darah turun."
+     ],
+     "correct_option": "MgSO4 adalah obat pilihan; antidot intoksikasinya kalsium glukonas 10%.",
+     "pembahasan": "MgSO4 untuk eklampsia; pantau refleks patela, napas, dan urin; antidotnya kalsium glukonas."
+    },
+    {
+     "question": "Anak 2 tahun, berat 12 kg, diare cair profus, letargis, mata sangat cekung, turgor kembali sangat lambat. Pemberian Ringer Laktat sesuai rencana terapi C WHO adalah:",
+     "options": [
+      "360 mL dalam 1 jam, lalu 840 mL dalam 5 jam.",
+      "240 mL dalam 30 menit, lalu 600 mL dalam 2,5 jam.",
+      "1.200 mL dalam 1 jam pertama.",
+      "360 mL dalam 30 menit, lalu 840 mL dalam 2,5 jam.",
+      "Oralit 75 mL/kgBB dalam 3 jam lewat NGT."
+     ],
+     "correct_option": "360 mL dalam 30 menit, lalu 840 mL dalam 2,5 jam.",
+     "pembahasan": "Anak ≥12 bulan: 30 mL/kgBB dalam 30 menit, lalu 70 mL/kgBB dalam 2,5 jam. Pilihan A adalah jadwal untuk bayi <12 bulan."
+    }
+   ]
+  },
+  {
+   "name": "V. Patient safety dan PPI",
+   "bobot": 10,
+   "questions": [
+    {
+     "question": "Sebelum memberikan transfusi darah di IGD, cara identifikasi pasien yang paling tepat adalah:",
+     "options": [
+      "Menanyakan \"Apakah Anda Bapak Ahmad?\" lalu mencocokkan dengan formulir permintaan darah.",
+      "Nama lengkap dan nomor tempat tidur, dicocokkan dengan papan status.",
+      "Cukup nomor rekam medis karena unik untuk setiap pasien.",
+      "Nama dan nomor kamar, dikonfirmasi kepada keluarga pasien.",
+      "Minimal 2 identitas (nama lengkap dan tanggal lahir/nomor RM), dicocokkan dengan gelang identitas dan label darah."
+     ],
+     "correct_option": "Minimal 2 identitas (nama lengkap dan tanggal lahir/nomor RM), dicocokkan dengan gelang identitas dan label darah.",
+     "pembahasan": "Minimal 2 identitas, bukan lokasi. Pertanyaan tertutup (pilihan A) mudah dijawab \"ya\" oleh pasien yang bingung."
+    },
+    {
+     "question": "Anda tertusuk jarum bekas pasien yang status HIV-nya belum diketahui. Langkah yang paling tepat adalah:",
+     "options": [
+      "Pencet luka agar darah keluar sebanyak mungkin, lalu bilas dengan alkohol 70%.",
+      "Cuci luka; profilaksis HIV dimulai setelah hasil tes HIV pasien sumber keluar, maksimal 7 hari.",
+      "Cuci dengan sabun dan air mengalir, lapor ke PPI/K3; profilaksis HIV sesegera mungkin, maksimal 72 jam.",
+      "Rendam dengan larutan klorin 0,5%; profilaksis HIV dalam 2 minggu.",
+      "Cuci luka; lapor hanya bila pasien sumber diketahui HIV positif."
+     ],
+     "correct_option": "Cuci dengan sabun dan air mengalir, lapor ke PPI/K3; profilaksis HIV sesegera mungkin, maksimal 72 jam.",
+     "pembahasan": "Profilaksis tidak menunggu hasil tes sumber; makin cepat makin efektif, batas 72 jam."
+    },
+    {
+     "question": "Perawat menyadari obat yang sudah disiapkan ternyata milik pasien lain, sebelum sempat diberikan. Jenis insiden dan pelaporannya adalah:",
+     "options": [
+      "Kejadian tidak cedera (KTC), dilaporkan dalam 2 × 24 jam.",
+      "Kondisi potensial cedera (KPC), dilaporkan dalam 1 × 24 jam.",
+      "Kejadian nyaris cedera (KNC), tidak wajib dilaporkan karena belum terpapar ke pasien.",
+      "Kejadian nyaris cedera (KNC), dilaporkan dalam 2 × 24 jam.",
+      "Kejadian tidak diharapkan (KTD), dilaporkan dalam 2 × 24 jam."
+     ],
+     "correct_option": "Kejadian nyaris cedera (KNC), dilaporkan dalam 2 × 24 jam.",
+     "pembahasan": "Belum terpapar ke pasien = KNC; KTC bila sudah terpapar tetapi tidak cedera. Semua insiden wajib dilapor dalam 2 × 24 jam."
+    }
+   ]
+  },
+  {
+   "name": "VI. BPJS, asuransi, dan administrasi pelayanan di IGD",
+   "bobot": 10,
+   "questions": [
+    {
+     "question": "Peserta JKN datang langsung ke IGD dengan sesak berat tanpa surat rujukan dari FKTP. Pernyataan yang paling tepat adalah:",
+     "options": [
+      "Pasien gawat darurat langsung dilayani dan dijamin JKN tanpa rujukan, juga di RS yang belum bekerja sama, sampai kondisinya stabil.",
+      "Dijamin JKN tanpa rujukan hanya bila RS bekerja sama dengan BPJS Kesehatan.",
+      "Pasien kembali ke FKTP untuk meminta rujukan, kecuali kondisinya mengancam nyawa saat itu.",
+      "Dilayani sebagai pasien umum; pasien mengajukan klaim penggantian sendiri ke BPJS.",
+      "Pasien membayar uang muka, dikembalikan setelah kepesertaan diverifikasi."
+     ],
+     "correct_option": "Pasien gawat darurat langsung dilayani dan dijamin JKN tanpa rujukan, juga di RS yang belum bekerja sama, sampai kondisinya stabil.",
+     "pembahasan": "Gawat darurat dikecualikan dari rujukan berjenjang; RS yang belum bekerja sama tetap ditagihkan ke BPJS sampai pasien stabil."
+    },
+    {
+     "question": "Korban kecelakaan lalu lintas dirawat di IGD. Penjaminan biaya yang paling tepat adalah:",
+     "options": [
+      "BPJS Kesehatan penjamin pertama; Jasa Raharja menanggung sisanya.",
+      "Jasa Raharja penjamin pertama; cukup surat keterangan RS tanpa laporan polisi.",
+      "Jasa Raharja penjamin pertama sampai batas plafon, sisanya BPJS Kesehatan; diperlukan laporan polisi.",
+      "Jasa Raharja penjamin tunggal tanpa batas plafon.",
+      "Seluruhnya BPJS Kesehatan bila pasien peserta JKN aktif."
+     ],
+     "correct_option": "Jasa Raharja penjamin pertama sampai batas plafon, sisanya BPJS Kesehatan; diperlukan laporan polisi.",
+     "pembahasan": "Jasa Raharja penjamin pertama dengan laporan polisi; sisa di atas plafon dijamin BPJS Kesehatan."
+    },
+    {
+     "question": "Dalam resume medis untuk klaim INA-CBGs, yang dimaksud diagnosis utama adalah:",
+     "options": [
+      "Diagnosis yang ditegakkan pertama kali di IGD saat pasien masuk.",
+      "Diagnosis dengan tingkat keparahan atau biaya terbesar selama perawatan.",
+      "Penyakit kronis yang sudah ada sebelum pasien dirawat.",
+      "Diagnosis yang menghabiskan sumber daya terbanyak, sesuai pilihan koder.",
+      "Kondisi yang, setelah dikaji di akhir episode perawatan, terutama menjadi penyebab pasien dirawat."
+     ],
+     "correct_option": "Kondisi yang, setelah dikaji di akhir episode perawatan, terutama menjadi penyebab pasien dirawat.",
+     "pembahasan": "Diagnosis utama ditetapkan dokter di akhir episode; memilih diagnosis demi tarif termasuk fraud."
+    }
+   ]
+  },
+  {
+   "name": "VII. Etika kedokteran, komunikasi, dan profesionalisme",
+   "bobot": 10,
+   "questions": [
+    {
+     "question": "Pasien dewasa yang sadar dan kompeten menolak dirawat inap meskipun sudah dijelaskan risikonya. Apa sikap Anda?",
+     "options": [],
+     "correct_option": "",
+     "pembahasan": "Hormati keputusan pasien, jelaskan ulang risiko dan pilihan lain, dokumentasikan dengan formulir penolakan tindakan. Nilai 0 bila memaksa atau memulangkan tanpa dokumentasi."
+    },
+    {
+     "question": "Wartawan menelepon IGD dan menanyakan kondisi korban kecelakaan yang Anda tangani. Apa yang Anda lakukan?",
+     "options": [],
+     "correct_option": "",
+     "pembahasan": "Tidak memberikan informasi medis tanpa persetujuan pasien (rahasia kedokteran), arahkan ke humas RS."
+    },
+    {
+     "question": "Pasien tidak sadar dengan perdarahan hebat dibawa warga tanpa keluarga. Apakah tindakan penyelamatan perlu menunggu persetujuan?",
+     "options": [],
+     "correct_option": "",
+     "pembahasan": "Tidak perlu; dalam gawat darurat untuk menyelamatkan nyawa, tindakan langsung dilakukan, didokumentasikan, dan dijelaskan kepada pasien/keluarga sesudahnya."
+    },
+    {
+     "question": "Pasien gawat darurat datang tanpa uang dan tanpa jaminan. Bagaimana sikap yang benar sesuai peraturan?",
+     "options": [],
+     "correct_option": "",
+     "pembahasan": "Tetap ditolong dan distabilkan; RS dilarang menolak pasien gawat darurat dan dilarang meminta uang muka. Nilai 0,5 bila hanya menyebut \"tetap ditolong\"."
+    }
+   ]
+  }
+ ],
+ "disc": [
+  [
+   "Gampangan, Mudah setuju",
+   "Percaya, Mudah percaya pada orang",
+   "Petualang, Mengambil risiko",
+   "Toleran, Menghormati"
+  ],
+  [
+   "Lembut suara, Pendiam",
+   "Optimistik, Visioner",
+   "Pusat perhatian, Suka gaul",
+   "Pendamai, Membawa harmoni"
+  ],
+  [
+   "Menyemangati orang",
+   "Berusaha sempurna",
+   "Bagian dari kelompok",
+   "Ingin membuat tujuan"
+  ],
+  [
+   "Menjadi frustrasi",
+   "Menyimpan perasaan saya",
+   "Menceritakan sisi saya",
+   "Siap beroposisi"
+  ],
+  [
+   "Hidup, Suka bicara",
+   "Gerak cepat, Tekun",
+   "Usaha menjaga keseimbangan",
+   "Usaha mengikuti aturan"
+  ],
+  [
+   "Kelola waktu secara efisien",
+   "Sering terburu-buru, Merasa tertekan",
+   "Masalah sosial itu penting",
+   "Suka selesaikan apa yang saya mulai"
+  ],
+  [
+   "Tolak perubahan mendadak",
+   "Cenderung janji berlebihan",
+   "Tarik diri di tengah tekanan",
+   "Tidak takut bertempur"
+  ],
+  [
+   "Penyemangat yang baik",
+   "Pendengar yang baik",
+   "Penganalisa yang baik",
+   "Delegator yang baik"
+  ],
+  [
+   "Hasil adalah penting",
+   "Lakukan dengan benar, Akurasi penting",
+   "Dibuat menyenangkan",
+   "Mari kerjakan bersama"
+  ],
+  [
+   "Akan berjalan terus tanpa kontrol diri",
+   "Akan membeli sesuai dorongan hati",
+   "Akan menunggu, Tanpa tekanan",
+   "Akan mengusahakan yang kuinginkan"
+  ],
+  [
+   "Ramah, Mudah bergabung",
+   "Unik, Bosan rutinitas",
+   "Aktif mengubah sesuatu",
+   "Ingin hal-hal yang pasti"
+  ],
+  [
+   "Non-konfrontasi, Menyerah",
+   "Dipenuhi hal detail",
+   "Perubahan pada menit terakhir",
+   "Menuntut, Kasar"
+  ],
+  [
+   "Ingin kemajuan",
+   "Puas dengan segalanya",
+   "Terbuka memperlihatkan perasaan",
+   "Rendah hati, Sederhana"
+  ],
+  [
+   "Tenang, Pendiam",
+   "Bahagia, Tanpa beban",
+   "Menyenangkan, Baik hati",
+   "Tak gentar, Berani"
+  ],
+  [
+   "Menggunakan waktu berkualitas dengan teman",
+   "Rencanakan masa depan, Bersiap",
+   "Bepergian demi petualangan baru",
+   "Menerima ganjaran atas tujuan yang dicapai"
+  ],
+  [
+   "Aturan perlu dipertanyakan",
+   "Aturan membuat adil",
+   "Aturan membuat bosan",
+   "Aturan membuat aman"
+  ],
+  [
+   "Pendidikan, Kebudayaan",
+   "Prestasi, Ganjaran",
+   "Keselamatan, Keamanan",
+   "Sosial, Perkumpulan kelompok"
+  ],
+  [
+   "Memimpin, Pendekatan langsung",
+   "Suka bergaul, Antusias",
+   "Dapat diramal, Konsisten",
+   "Waspada, Hati-hati"
+  ],
+  [
+   "Tidak mudah dikalahkan",
+   "Kerjakan sesuai perintah, Ikut pimpinan",
+   "Mudah terangsang, Riang",
+   "Ingin segalanya teratur, Rapi"
+  ],
+  [
+   "Saya akan pimpin mereka",
+   "Saya akan melaksanakan",
+   "Saya akan meyakinkan mereka",
+   "Saya dapatkan fakta"
+  ],
+  [
+   "Memikirkan orang dahulu",
+   "Kompetitif, Suka tantangan",
+   "Optimis, Positif",
+   "Pemikir logis, Sistematik"
+  ],
+  [
+   "Menyenangkan orang, Mudah setuju",
+   "Tertawa lepas, Hidup",
+   "Berani, Tak gentar",
+   "Tenang, Pendiam"
+  ],
+  [
+   "Ingin otoritas lebih",
+   "Ingin kesempatan baru",
+   "Menghindari konflik",
+   "Ingin petunjuk yang jelas"
+  ],
+  [
+   "Dapat diandalkan, Dapat dipercaya",
+   "Kreatif, Unik",
+   "Garis dasar, Orientasi hasil",
+   "Jalankan standar yang tinggi, Akurat"
+  ]
+ ]
+}

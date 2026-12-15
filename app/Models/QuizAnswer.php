@@ -10,7 +10,7 @@ class QuizAnswer extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['quiz_attempt_id', 'quiz_question_id', 'selected_option', 'is_correct'];
+    protected $fillable = ['quiz_attempt_id', 'quiz_question_id', 'selected_option', 'is_correct', 'nilai'];
 
     protected $casts = ['is_correct' => 'boolean'];
 

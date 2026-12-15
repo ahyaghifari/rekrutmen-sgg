@@ -35,6 +35,12 @@ class DokterRekeningTest extends TestCase
             $t->string('name');
             $t->timestamps();
         });
+        // Riwayat dokter umum yang Ditinjau memeriksa soal tes; di sini soalnya sengaja kosong.
+        Schema::create('quizzes', function (Blueprint $t) {
+            $t->char('id', 26)->primary();
+            $t->string('type');
+            $t->boolean('dokter_umum');
+        });
         Schema::create('doctor_applications', function (Blueprint $t) {
             $t->id();
             $t->unsignedBigInteger('user_id');

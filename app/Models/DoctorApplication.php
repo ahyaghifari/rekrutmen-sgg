@@ -11,7 +11,9 @@ class DoctorApplication extends Model
     protected $fillable = ['user_id', 'jenis', 'company_id', 'unit_minat', 'status', 'data', 'files'];
 
     // wawancara_*, tmt, dan selesai_at diisi HRIS; di portal ini hanya dibaca.
-    protected $casts = ['data' => 'array', 'files' => 'array', 'wawancara_tanggal' => 'date', 'tmt' => 'date', 'selesai_at' => 'datetime'];
+    protected $casts = ['data' => 'array', 'files' => 'array', 'wawancara_tanggal' => 'date', 'tmt' => 'date', 'selesai_at' => 'datetime',
+        // Tes online dokter umum (ditulis lewat DokterTesService / DokterTesController).
+        'seleksi' => 'array', 'tes_mulai_at' => 'datetime', 'tes_deadline_at' => 'datetime', 'tes_selesai_at' => 'datetime'];
 
     public const STATUS = ['baru' => 'Lamaran diterima', 'ditolak' => 'Tidak Dilanjutkan'];
 
