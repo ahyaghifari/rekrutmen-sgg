@@ -61,7 +61,7 @@ class DokterRekeningTest extends TestCase
         (require database_path('migrations/2026_11_30_100000_create_doctor_application_rkk_tables.php'))->up();
     }
 
-    public function test_ktp_dan_ijazah_baru_bisa_diunggah_setelah_ditinjau(): void
+    public function test_ktp_dan_ijazah_baru_bisa_diunggah_setelah_lolos(): void
     {
         \Illuminate\Support\Facades\Storage::fake('local');
         $this->assertSame(['pas_foto', 'str_file', 'strkt_file', 'd_cv', 'd_lamaran'], array_keys(DokterForm::documents()));
@@ -72,10 +72,12 @@ class DokterRekeningTest extends TestCase
         ]);
         $berkas = fn () => ['berkas' => UploadedFile::fake()->create('ktp.pdf', 10, 'application/pdf')];
 
-        $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('setelah lamaran Anda ditinjau')->assertDontSee('Ijazah dokter');
+        $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('setelah Anda dinyatakan lolos seleksi')->assertDontSee('Ijazah dokter');
         $this->actingAs($user)->post(route('dokter.dokumen', 'd_ktp'), $berkas())->assertNotFound();
 
         $app->update(['status' => 'ditinjau']);
+        $this->actingAs($user)->post(route('dokter.dokumen', 'd_ktp'), $berkas())->assertNotFound(); // ditinjau saja belum cukup
+        $app->update(['status' => 'diterima']);
 
         $this->actingAs($user)->get(route('dokter.riwayat'))->assertOk()->assertSee('Ijazah dokter');
         $this->actingAs($user)->post(route('dokter.dokumen', 'd_ktp'), $berkas())->assertSessionHasNoErrors();

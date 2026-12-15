@@ -286,9 +286,9 @@
         <h2 class="m-0 text-lg font-extrabold text-teal-800"><i class="fa-solid fa-folder-open mr-2" aria-hidden="true"></i>Kelengkapan Berkas</h2>
         <span class="text-sm font-semibold text-slate-500">{{ $done }} dari {{ count($documents) }} terkumpul</span>
       </div>
-      <p class="mt-0 mb-5 text-sm text-slate-500">{{ $application->terkunci() ? 'Lamaran sudah ditutup, berkas tidak bisa diubah.' : ($application->sudahDitinjau()
-        ? 'Unggah berkas yang belum lengkap.'
-        : 'KTP, ijazah, dan berkas lainnya bisa diunggah setelah lamaran Anda ditinjau.') }}</p>
+      <p class="mt-0 mb-5 text-sm text-slate-500">{{ $application->terkunci() ? 'Lamaran sudah ditutup, berkas tidak bisa diubah.' : ($application->berkasLanjutanTerbuka()
+        ? 'Lengkapi semua berkas yang belum terkumpul.'
+        : 'KTP, ijazah, dan berkas lainnya wajib diunggah setelah Anda dinyatakan lolos seleksi.') }}</p>
       <ul class="m-0 p-0 list-none divide-y divide-slate-100">
         @foreach ($documents as $key => $label)
           @include('dokter.partials.berkas-baris', ['wajib' => in_array($key, \App\Support\DokterForm::requiredDocuments())])

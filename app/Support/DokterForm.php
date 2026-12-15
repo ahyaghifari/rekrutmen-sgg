@@ -6,7 +6,7 @@ namespace App\Support;
  * Definisi form lamaran dokter, dipakai view (render) dan controller (validasi).
  * Fase rekrutmen dari knowledge/data-dokter.md. SIP & credentialing sengaja tidak ada: pasca-rekrutmen.
  * Saat melamar bagian Dokumen hanya CV & surat lamaran. KTP, ijazah, dst. (setelahDitinjau) diunggah dari halaman
- * riwayat sesudah lamaran ditinjau HR.
+ * riwayat sesudah dokter dinyatakan lolos.
  */
 class DokterForm
 {
@@ -60,8 +60,8 @@ class DokterForm
     }
 
     /**
-     * Berkas yang TIDAK diminta saat melamar. Diunggah dari halaman riwayat setelah lamaran ditinjau HR
-     * (DoctorApplication::sudahDitinjau). Tanda req di sini hanya penanda wajib di daftar berkas.
+     * Berkas yang TIDAK diminta saat melamar. Diunggah dari halaman riwayat setelah dokter dinyatakan lolos (status Diterima)
+     * (DoctorApplication::berkasLanjutanTerbuka). Tanda req di sini hanya penanda wajib di daftar berkas.
      */
     public static function setelahDitinjau(): array
     {

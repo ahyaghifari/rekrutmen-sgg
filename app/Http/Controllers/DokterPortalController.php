@@ -183,7 +183,7 @@ class DokterPortalController extends Controller
             // Kartu Tes Seleksi: tampil selama boleh dikerjakan, atau sesudah pernah dimulai.
             'tes'         => $tes->boleh($application) || $application->tes_mulai_at ? ['boleh' => $tes->boleh($application), 'berjalan' => $tes->berjalan($application)] : null,
             'semua'       => DoctorApplication::with('company')->where('user_id', auth()->id())->latest('id')->get(),
-            'documents'   => DokterForm::documents(ditinjau: $application->sudahDitinjau()),
+            'documents'   => DokterForm::documents(ditinjau: $application->berkasLanjutanTerbuka()),
         ]);
     }
 
@@ -210,7 +210,7 @@ class DokterPortalController extends Controller
         $application = $this->application() ?? abort(404);
         abort_if($application->terkunci(), 403);
         // Berkas lanjutan ditolak sebelum ditinjau, rekening/NPWP sebelum lulus kredensial.
-        $documents = DokterForm::documents($application->lulusKredensial(), $application->sudahDitinjau());
+        $documents = DokterForm::documents($application->lulusKredensial(), $application->berkasLanjutanTerbuka());
         abort_unless(array_key_exists($key, $documents), 404);
 
         // Pas foto mengikuti aturan saat melamar (gambar, maks. 2 MB); berkas lain boleh PDF.
