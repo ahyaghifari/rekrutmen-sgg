@@ -193,7 +193,7 @@ class DokterTesTest extends TestCase
         // Waktu habis: jawaban ditolak, hasil yang sudah tersimpan tetap dinilai.
         $this->travel(40)->minutes();
         $this->jawab($pg->id, $pg->options[0], $app)->assertStatus(422)->assertJson(['habis' => true]);
-        $this->get(route('dokter.riwayat', $p))->assertOk()->assertSee('Tes sudah dikirim');
+        $this->get(route('dokter.riwayat', $p))->assertOk()->assertSee('Tes sudah kami terima');
         $app->refresh();
         $this->assertTrue($app->tes_selesai_at->equalTo($deadline));
         $attempt = QuizAttempt::where('quiz_id', $kompetensi->first()->quiz_id)->first();

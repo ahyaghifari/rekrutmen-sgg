@@ -15,7 +15,7 @@ class DoctorApplication extends Model
         // Tes online dokter umum (ditulis lewat DokterTesService / DokterTesController).
         'seleksi' => 'array', 'tes_mulai_at' => 'datetime', 'tes_deadline_at' => 'datetime', 'tes_selesai_at' => 'datetime'];
 
-    public const STATUS = ['baru' => 'Lamaran diterima', 'ditolak' => 'Tidak Dilanjutkan'];
+    public const STATUS = ['baru' => 'Lamaran diterima', 'tinjau_tes' => 'Hasil Tes Ditinjau', 'tinjau_wawancara' => 'Hasil Wawancara Ditinjau', 'ditolak' => 'Tidak Dilanjutkan'];
 
     /** Status yang menutup lamaran; selain ini dianggap masih berjalan. */
     public const TUTUP = ['selesai', 'ditolak'];
