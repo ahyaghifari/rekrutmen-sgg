@@ -1,4 +1,4 @@
-{{-- Bagian 2 (kompetensi) & 3 (DISC): satu timer, tiap jawaban langsung disimpan. Kunci jawaban tidak ada di halaman ini. --}}
+{{-- Bagian 2 (DISC) & 3 (kompetensi): satu timer, tiap jawaban langsung disimpan. Kunci jawaban tidak ada di halaman ini. --}}
 @php
     $param = ['lamaran' => $application->id];
     $soal = $kompetensi->questions->sortBy(fn ($q) => [$q->section?->sort_order, $q->sort_order])->values();
@@ -11,7 +11,7 @@
 
 <div class="min-h-screen dokter-bg"
      x-data="{
-        tab: 'kompetensi',
+        tab: 'disc',
         jawaban: {{ \Illuminate\Support\Js::from((object) $jawaban->all()) }},
         idKompetensi: {{ \Illuminate\Support\Js::from($idKompetensi) }},
         pasangan: {{ \Illuminate\Support\Js::from($pasanganDisc) }},
@@ -59,9 +59,9 @@
         },
         terjawab() { return this.idKompetensi.filter(k => (this.jawaban[k] || '').trim()).length; },
         discLengkap() { return this.pasangan.filter(p => this.jawaban[p[0]] && this.jawaban[p[1]]).length; },
-        {{-- Berurutan: Bagian 3 terbuka setelah semua soal Bagian 2 terjawab; kirim setelah Bagian 3 lengkap. --}}
-        bagian2Lengkap() { return this.terjawab() === this.idKompetensi.length; },
-        bagian3Lengkap() { return this.discLengkap() === this.pasangan.length; },
+        {{-- Berurutan: Bagian 3 (kompetensi) terbuka setelah semua nomor Bagian 2 (DISC) lengkap; kirim setelah Bagian 3 lengkap. --}}
+        bagian2Lengkap() { return this.discLengkap() === this.pasangan.length; },
+        bagian3Lengkap() { return this.terjawab() === this.idKompetensi.length; },
         buka(tab) { this.tab = tab; window.scrollTo(0, 0); },
         async selesai() {
             if (this.dikirim) return;
@@ -85,14 +85,14 @@
       </div>
     </div>
     <div class="max-w-[1100px] mx-auto px-6 flex gap-2 pb-2">
-      <button type="button" @click="buka('kompetensi')" class="rounded-xl px-4 py-2 text-sm font-bold"
-              :class="tab === 'kompetensi' ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-800'">
-        Bagian 2: Kompetensi <span x-text="terjawab() + '/' + idKompetensi.length"></span>
-      </button>
-      <button type="button" @click="buka('disc')" :disabled="! bagian2Lengkap()" :title="bagian2Lengkap() ? '' : 'Jawab semua soal Bagian 2 dulu'"
-              class="rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+      <button type="button" @click="buka('disc')" class="rounded-xl px-4 py-2 text-sm font-bold"
               :class="tab === 'disc' ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-800'">
-        <i class="fa-solid fa-lock mr-1" x-show="! bagian2Lengkap()" aria-hidden="true"></i>Bagian 3: DISC <span x-text="discLengkap() + '/' + pasangan.length"></span>
+        Bagian 2: DISC <span x-text="discLengkap() + '/' + pasangan.length"></span>
+      </button>
+      <button type="button" @click="buka('kompetensi')" :disabled="! bagian2Lengkap()" :title="bagian2Lengkap() ? '' : 'Lengkapi semua nomor Bagian 2 dulu'"
+              class="rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+              :class="tab === 'kompetensi' ? 'bg-teal-600 text-white' : 'bg-teal-50 text-teal-800'">
+        <i class="fa-solid fa-lock mr-1" x-show="! bagian2Lengkap()" aria-hidden="true"></i>Bagian 3: Kompetensi <span x-text="terjawab() + '/' + idKompetensi.length"></span>
       </button>
     </div>
   </header>
@@ -125,8 +125,8 @@
           </fieldset>
         @endforeach
 
-        <p class="m-0 text-center text-sm font-semibold text-amber-700" x-show="! bagian2Lengkap()" x-text="(idKompetensi.length - terjawab()) + ' soal belum dijawab. Jawab semua untuk membuka Bagian 3.'"></p>
-        <button type="button" @click="buka('disc')" :disabled="! bagian2Lengkap()" class="w-full rounded-xl bg-teal-600 py-3.5 text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Lanjut ke Bagian 3</button>
+        <p class="m-0 text-center text-sm font-semibold text-amber-700" x-show="! bagian3Lengkap()" x-text="(idKompetensi.length - terjawab()) + ' soal belum dijawab.'"></p>
+        <button type="button" @click="konfirmasi = true" :disabled="! bagian3Lengkap()" class="w-full rounded-xl bg-teal-600 py-3.5 text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Kirim Tes</button>
       </div>
 
       <nav class="sticky top-40 hidden rounded-2xl border border-teal-100 bg-white p-4 lg:block" aria-label="Nomor soal">
@@ -162,8 +162,8 @@
           </div>
         @endforeach
       </div>
-      <p class="mt-4 mb-0 text-center text-sm font-semibold text-amber-700" x-show="! bagian3Lengkap()" x-text="(pasangan.length - discLengkap()) + ' nomor belum lengkap (pilih P dan K).'"></p>
-      <button type="button" @click="konfirmasi = true" :disabled="! bagian3Lengkap()" class="mt-3 w-full rounded-xl bg-teal-600 py-3.5 text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Kirim Tes</button>
+      <p class="mt-4 mb-0 text-center text-sm font-semibold text-amber-700" x-show="! bagian2Lengkap()" x-text="(pasangan.length - discLengkap()) + ' nomor belum lengkap (pilih P dan K). Lengkapi semua untuk membuka Bagian 3.'"></p>
+      <button type="button" @click="buka('kompetensi')" :disabled="! bagian2Lengkap()" class="mt-3 w-full rounded-xl bg-teal-600 py-3.5 text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed">Lanjut ke Bagian 3</button>
     </div>
   </main>
 
