@@ -171,14 +171,17 @@ class DokterPortalController extends Controller
         return redirect()->route('dokter.riwayat', ['lamaran' => $app->id])->with('status', 'Lamaran berhasil dikirim.');
     }
 
-    public function riwayat()
+    public function riwayat(\App\Services\DokterTesService $tes)
     {
         $application = $this->application() ?? abort(redirect()->route('dokter.lamar'));
         $application->load('company');
+        $tes->tutupBilaHabis($application);
 
         // Kelengkapan Berkas hanya berkas lamaran; NPWP & buku rekening tampil di bagian Pemberkasan.
         return view('dokter.riwayat', [
             'application' => $application,
+            // Kartu Tes Seleksi: tampil selama boleh dikerjakan, atau sesudah pernah dimulai.
+            'tes'         => $tes->boleh($application) || $application->tes_mulai_at ? ['boleh' => $tes->boleh($application), 'berjalan' => $tes->berjalan($application)] : null,
             'semua'       => DoctorApplication::with('company')->where('user_id', auth()->id())->latest('id')->get(),
             'documents'   => DokterForm::documents(ditinjau: $application->sudahDitinjau()),
         ]);

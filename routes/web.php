@@ -28,6 +28,15 @@ Route::middleware(['auth', 'verified'])->prefix('dokter')->group(function () {
     Route::get('/riwayat', [\App\Http\Controllers\DokterPortalController::class, 'riwayat'])->name('dokter.riwayat');
     Route::post('/riwayat/dokumen/{key}', [\App\Http\Controllers\DokterPortalController::class, 'uploadDokumen'])->middleware('throttle:20,1')->name('dokter.dokumen');
     Route::post('/riwayat/rekening', [\App\Http\Controllers\DokterPortalController::class, 'simpanRekening'])->middleware('throttle:20,1')->name('dokter.rekening');
+    // Tes online dokter umum. Throttle berawalan sendiri supaya simpan otomatis tidak memakan jatah rute lain.
+    Route::controller(\App\Http\Controllers\DokterTesController::class)->prefix('tes')->group(function () {
+        Route::get('/', 'data')->name('dokter.tes');
+        Route::post('/', 'simpanData')->middleware('throttle:20,1,tes-data')->name('dokter.tes.data');
+        Route::post('/mulai', 'mulai')->middleware('throttle:20,1,tes-mulai')->name('dokter.tes.mulai');
+        Route::get('/kerjakan', 'kerjakan')->name('dokter.tes.kerjakan');
+        Route::post('/jawab', 'jawab')->middleware('throttle:240,1,tes-jawab')->name('dokter.tes.jawab');
+        Route::post('/selesai', 'selesai')->name('dokter.tes.selesai');
+    });
     Route::get('/rkk', [\App\Http\Controllers\DokterRkkController::class, 'show'])->name('dokter.rkk');
     Route::post('/rkk', [\App\Http\Controllers\DokterRkkController::class, 'simpan'])->middleware('throttle:30,1')->name('dokter.rkk.simpan');
     Route::get('/riwayat/berkas/{key}',[\App\Http\Controllers\DokterPortalController::class, 'berkas'])->name('dokter.berkas');

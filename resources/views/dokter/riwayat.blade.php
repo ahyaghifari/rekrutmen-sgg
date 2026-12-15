@@ -52,6 +52,10 @@
       <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ $errors->first() }}</div>
     @endif
 
+    @if ($tes)
+      @include('dokter.tes.kartu')
+    @endif
+
     {{-- Ringkasan --}}
     <section class="rounded-2xl bg-white border border-teal-100 p-8">
       <div class="flex flex-wrap items-start justify-between gap-4">

@@ -11,9 +11,9 @@ class Quiz extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['name', 'type', 'duration_minutes', 'instructions'];
+    protected $fillable = ['name', 'type', 'duration_minutes', 'instructions', 'dokter_umum'];
 
-    protected $casts = ['duration_minutes' => 'integer'];
+    protected $casts = ['duration_minutes' => 'integer', 'dokter_umum' => 'boolean'];
 
     public function questions(): HasMany
     {

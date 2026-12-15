@@ -11,7 +11,7 @@ class QuizSection extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['quiz_id', 'name', 'instructions', 'sort_order'];
+    protected $fillable = ['quiz_id', 'name', 'instructions', 'sort_order', 'bobot'];
 
     public function quiz(): BelongsTo
     {

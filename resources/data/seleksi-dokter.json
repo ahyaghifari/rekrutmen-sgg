@@ -1,0 +1,232 @@
+[
+ {
+  "judul": "Data diri dan legalitas",
+  "isian": [
+   {
+    "id": "nama",
+    "label": "Nama lengkap beserta gelar",
+    "type": "text",
+    "wajib": true
+   },
+   {
+    "id": "domisili",
+    "label": "Domisili saat ini (kota/kecamatan) dan perkiraan waktu tempuh ke RSU Syifa Medika",
+    "type": "text",
+    "wajib": true
+   },
+   {
+    "id": "univ",
+    "label": "Universitas asal dan tahun lulus profesi dokter",
+    "type": "text",
+    "wajib": true
+   },
+   {
+    "id": "internsip",
+    "label": "Tahun dan lokasi internsip",
+    "type": "text",
+    "wajib": true
+   },
+   {
+    "id": "sip",
+    "label": "SIP yang aktif saat ini: tempat praktik, masa berlaku, dan jumlah SIP",
+    "type": "area",
+    "wajib": true,
+    "hint": "Tulis \"Belum ada\" bila belum memiliki SIP."
+   },
+   {
+    "id": "sanksi",
+    "label": "Pernah atau sedang menjalani sanksi disiplin/etik (MKDKI/MKEK) atau pencabutan izin praktik?",
+    "type": "radio",
+    "wajib": true,
+    "opts": [
+     "Tidak pernah",
+     "Pernah",
+     "Sedang menjalani"
+    ]
+   },
+   {
+    "id": "sanksiket",
+    "label": "Bila pernah/sedang, jelaskan singkat",
+    "type": "area",
+    "wajib": false
+   }
+  ]
+ },
+ {
+  "judul": "Pengalaman kerja",
+  "isian": [
+   {
+    "id": "riwayat",
+    "label": "Riwayat kerja sebagai dokter: tempat, jenis layanan (IGD/rawat inap/poli/puskesmas/klinik), lama bekerja, dan perkiraan jumlah pasien per shift",
+    "type": "area",
+    "wajib": true
+   },
+   {
+    "id": "pindah",
+    "label": "Apabila Anda pernah berhenti atau pindah dari tempat kerja sebelumnya, apa alasannya?",
+    "type": "area",
+    "wajib": true,
+    "hint": "Isi dengan tanda \"-\" bila belum pernah berhenti atau pindah kerja."
+   },
+   {
+    "id": "pelatihan",
+    "label": "Pelatihan dan sertifikat yang dimiliki",
+    "type": "table",
+    "wajib": true,
+    "hint": "Misalnya BTCLS/PPGD, ACLS, ATLS, EKG, USG, PPI, patient safety. Tambah baris bila perlu.",
+    "cols": [
+     "Nama pelatihan",
+     "Penyelenggara",
+     "Tahun",
+     "Berlaku s.d. (jika ada)"
+    ]
+   },
+   {
+    "id": "organisasi",
+    "label": "Kegiatan akademik, organisasi, atau prestasi yang pernah diraih",
+    "type": "area",
+    "wajib": false
+   },
+   {
+    "id": "simrs",
+    "label": "SIMRS/rekam medis elektronik yang pernah digunakan",
+    "type": "text",
+    "wajib": false
+   },
+   {
+    "id": "simrslevel",
+    "label": "Tingkat kemahiran menggunakan rekam medis elektronik",
+    "type": "radio",
+    "wajib": false,
+    "opts": [
+     "Belum pernah",
+     "Pemula",
+     "Cukup",
+     "Mahir"
+    ]
+   },
+   {
+    "id": "manajerial",
+    "label": "Pengalaman atau minat terlibat dalam tim RS (komite medik, PMKP, PPI, casemix, akreditasi)",
+    "type": "area",
+    "wajib": false
+   }
+  ]
+ },
+ {
+  "judul": "Ketersediaan dan kecocokan",
+  "isian": [
+   {
+    "id": "motivasi",
+    "label": "Mengapa Anda melamar ke RSU Syifa Medika?",
+    "type": "area",
+    "wajib": true
+   },
+   {
+    "id": "karier",
+    "label": "Rencana 2–3 tahun ke depan",
+    "type": "check",
+    "wajib": true,
+    "opts": [
+     "Menetap sebagai dokter RS",
+     "Sekolah spesialis (PPDS)",
+     "Mendaftar CPNS/PPPK",
+     "Belum menentukan"
+    ]
+   },
+   {
+    "id": "karierket",
+    "label": "Jelaskan rencana tersebut beserta perkiraan waktunya",
+    "type": "area",
+    "wajib": false
+   },
+   {
+    "id": "mulai",
+    "label": "Tanggal paling cepat bisa mulai bekerja",
+    "type": "date",
+    "wajib": true
+   },
+   {
+    "id": "shift",
+    "label": "Shift yang bersedia dijalani",
+    "type": "check",
+    "wajib": true,
+    "opts": [
+     "Pagi",
+     "Sore",
+     "Malam",
+     "Hari libur",
+     "On-call"
+    ]
+   },
+   {
+    "id": "jamjaga",
+    "label": "Jumlah jam jaga maksimal yang sanggup dijalani dalam 1 hari, dan jumlah shift per minggu",
+    "type": "text",
+    "wajib": true
+   },
+   {
+    "id": "praktiklain",
+    "label": "Tempat praktik lain saat ini beserta jadwalnya",
+    "type": "area",
+    "wajib": false,
+    "hint": "Tulis \"Tidak ada\" bila tidak ada."
+   },
+   {
+    "id": "aplusan",
+    "label": "Apakah Anda menerima jaga aplusan/pengganti di tempat lain? Seberapa sering?",
+    "type": "text",
+    "wajib": false
+   },
+   {
+    "id": "penugasan",
+    "label": "Bersedia menerima penugasan lain dari RS (poli umum, MCU, pendampingan rujukan, kegiatan luar gedung)?",
+    "type": "radio",
+    "wajib": true,
+    "opts": [
+     "Ya",
+     "Dengan catatan",
+     "Tidak"
+    ]
+   },
+   {
+    "id": "kontrak",
+    "label": "Bersedia terikat kontrak kerja sesuai ketentuan RS?",
+    "type": "radio",
+    "wajib": true,
+    "opts": [
+     "Ya",
+     "Tidak"
+    ]
+   },
+   {
+    "id": "kesehatan",
+    "label": "Adakah kondisi kesehatan yang membatasi tugas jaga (jaga malam, jaga panjang, mengangkat pasien)?",
+    "type": "radio",
+    "wajib": true,
+    "opts": [
+     "Tidak ada",
+     "Ada"
+    ]
+   },
+   {
+    "id": "kesehatanket",
+    "label": "Bila ada, sebutkan penyesuaian yang Anda butuhkan",
+    "type": "area",
+    "wajib": false
+   },
+   {
+    "id": "gaji",
+    "label": "Kisaran penghasilan yang Anda harapkan",
+    "type": "text",
+    "wajib": false
+   },
+   {
+    "id": "referensi",
+    "label": "Nama, jabatan, dan nomor kontak 2 orang atasan atau rekan kerja yang dapat dihubungi",
+    "type": "area",
+    "wajib": true
+   }
+  ]
+ }
+]

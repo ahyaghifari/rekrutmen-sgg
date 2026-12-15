@@ -11,7 +11,7 @@ class QuizAttempt extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['job_application_id', 'quiz_id', 'started_at', 'deadline_at', 'submitted_at', 'score', 'status'];
+    protected $fillable = ['job_application_id', 'doctor_application_id', 'quiz_id', 'started_at', 'deadline_at', 'submitted_at', 'score', 'status'];
 
     protected $casts = [
         'started_at'   => 'datetime',
