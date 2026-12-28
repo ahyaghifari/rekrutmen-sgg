@@ -129,6 +129,28 @@ class DokterRkkTest extends TestCase
         $this->assertSame($rkk->hashIsi(), $rkk->dokter_hash);
     }
 
+    /** Dokter umum: butir yang cocok dengan acuan SKDI terisi awal (4 -> 1, 3B -> 2, 2 -> 3); isian dokter yang sudah tersimpan tidak ditimpa. */
+    public function test_dokter_umum_terisi_otomatis_menurut_acuan_skdi(): void
+    {
+        $user = User::factory()->create(['account_type' => 'dokter']);
+        $company = Company::forceCreate(['name' => 'RS Uji']);
+        $app = DoctorApplication::create(['user_id' => $user->id, 'jenis' => 'umum', 'company_id' => $company->id, 'status' => 'kredensial', 'data' => ['nama' => 'Rina']]);
+        // Dokter sudah menyimpan butir 31 dengan kode 2 (acuannya 1): tidak boleh ditimpa.
+        DoctorApplicationRkk::create(['doctor_application_id' => $app->id, 'status' => 'draf', 'rkk_template_id' => 9, 'kepala' => ['spesialis' => 'Dokter Umum'], 'draf' => [31 => 2]]);
+        DB::connection('doctor')->table('rkk_template_groups')->insert(['id' => 5, 'rkk_template_id' => 9, 'nama' => 'Penyakit - Infeksi', 'bidang' => 'BIDANG SISTEM SARAF', 'urutan' => 1]);
+        DB::connection('doctor')->table('rkk_template_items')->insert([
+            ['id' => 31, 'rkk_template_group_id' => 5, 'nama' => 'HIV AIDS tanpa komplikasi', 'urutan' => 1], // SKDI 4
+            ['id' => 32, 'rkk_template_group_id' => 5, 'nama' => 'Meningitis', 'urutan' => 2], // 3B
+            ['id' => 33, 'rkk_template_group_id' => 5, 'nama' => 'Abses otak', 'urutan' => 3], // 2
+            ['id' => 34, 'rkk_template_group_id' => 5, 'nama' => 'Butir yang tidak ada di acuan', 'urutan' => 4],
+        ]);
+
+        $this->actingAs($user)->get(route('dokter.rkk'))->assertOk()
+            ->assertViewHas('isian', fn ($i) => $i === [31 => 2, 32 => 2, 33 => 3])
+            ->assertViewHas('terisiOtomatis', 2)
+            ->assertSee('2 butir sudah terisi otomatis');
+    }
+
     public function test_isi_draf_tanda_tangan_dan_snapshot(): void
     {
         config(['services.hris.url' => 'http://hris.uji']);

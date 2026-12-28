@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DoctorApplication;
 use App\Models\DoctorApplicationRkk;
+use App\Support\RkkAcuanSkdi;
 use App\Support\RkkMaster;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,12 @@ class DokterRkkController extends Controller
             $butir = RkkMaster::butir($rkk->rkk_template_id, $rkk->umum());
             $sidik = RkkMaster::sidik($butir);
             $isian = $rkk->draf ?? [];
+            // Dokter umum: butir yang belum pernah diisi diberi kode acuan SKDI sebagai isian awal (belum tersimpan sampai dokter
+            // menyimpan draf). Isian dokter yang sudah tersimpan tidak pernah ditimpa; spesialis tidak diisi otomatis.
+            $acuan = $rkk->umum() ? RkkAcuanSkdi::untuk($butir) : [];
+            $isian += $acuan;
         } else {
+            $acuan = [];
             $butir = $rkk->items;
             $sidik = null;
             $isian = $butir->pluck('permintaan', 'id')->all();
@@ -42,6 +48,8 @@ class DokterRkkController extends Controller
             'blok' => RkkMaster::kelompokkan($butir, $rkk->umum()),
             'total' => $butir->count(),
             'isian' => $isian,
+            // Jumlah butir yang terisi otomatis (hanya bila dokter umum belum menyimpan isian untuk butir itu).
+            'terisiOtomatis' => count(array_diff_key($acuan, $rkk->draf ?? [])),
             'sidik' => $sidik,
             'bisaIsi' => $rkk->status === 'draf' && $application->status === 'kredensial',
         ]);
