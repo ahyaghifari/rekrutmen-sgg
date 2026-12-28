@@ -39,6 +39,9 @@
             </li>
           @endforeach
         </ol>
+        @if ($bisaIsi && $terisiOtomatis > 0)
+          <p class="m-0 mt-4 border-t border-teal-200 pt-4 text-sm font-semibold text-slate-800">{{ $terisiOtomatis }} butir sudah terisi otomatis menurut acuan Standar Kompetensi Dokter Indonesia. <b>Periksa tiap butir dan ubah bila kompetensi Anda berbeda</b> sebelum menandatangani.</p>
+        @endif
         @if ($bisaIsi)
           <p class="m-0 mt-4 border-t border-teal-200 pt-4 text-sm text-slate-700">Isi kode untuk <b>seluruh</b> jenis pelayanan. Anda bisa menyimpan draf dan melanjutkannya nanti. Setelah ditandatangani, isian tidak bisa diubah kecuali rumah sakit meminta revisi.</p>
         @endif
